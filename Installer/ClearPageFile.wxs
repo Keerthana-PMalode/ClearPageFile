@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ClearPageFile" Language="1033" Version="1.0.0.0" Manufacturer="YourCompany" UpgradeCode="PUT-UPGRADE-GUID-HERE">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+
+    <MediaTemplate />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <!-- Standard Windows folder -->
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="ClearPageFile">
+
+          <!-- Tray Script -->
+          <Component Id="TrayScriptComponent" Guid="*">
+            <File Id="TrayScriptFile" Source="..\Build\Payload\ClearPageFile_Tray.ps1" KeyPath="yes" />
+          </Component>
+
+          <!-- Update Script -->
+          <Component Id="UpdateScriptComponent" Guid="*">
+            <File Id="UpdateScriptFile" Source="..\Build\Payload\Update-ClearPageFile.ps1" KeyPath="yes" />
+          </Component>
+
+          <!-- Junction Script -->
+          <Component Id="JunctionScriptComponent" Guid="*">
+            <File Id="JunctionScriptFile" Source="..\Build\Payload\Update-Junction.ps1" KeyPath="yes" />
+          </Component>
+
+          <!-- Certificate -->
+          <Component Id="CertComponent" Guid="*">
+            <File Id="CertFile" Source="..\Build\Cert\ClearPageFile.cer" KeyPath="yes" />
+          </Component>
+
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <!-- Features -->
+    <Feature Id="MainFeature" Title="ClearPageFile" Level="1">
+      <ComponentRef Id="TrayScriptComponent" />
+      <ComponentRef Id="UpdateScriptComponent" />
+      <ComponentRef Id="JunctionScriptComponent" />
+      <ComponentRef Id="CertComponent" />
+    </Feature>
+  </Product>
+</Wix>
