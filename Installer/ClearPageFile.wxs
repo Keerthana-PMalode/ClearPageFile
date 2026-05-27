@@ -1,45 +1,172 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="ClearPageFile" Language="1033" Version="1.0.0.0" Manufacturer="YourCompany" UpgradeCode="PUT-UPGRADE-GUID-HERE">
-    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package
+      Name="ClearPageFile"
+      Manufacturer="ABC"
+      Version="1.0.0"
+      UpgradeCode="9dddd5dc-368c-4929-8721-486baa7ff699"
+      Language="1033"
+      InstallerVersion="500"
+      Compressed="yes"
+      Scope="perMachine">
 
     <MediaTemplate />
 
-    <Directory Id="TARGETDIR" Name="SourceDir">
-      <!-- Standard Windows folder -->
-      <Directory Id="ProgramFilesFolder">
-        <Directory Id="INSTALLFOLDER" Name="ClearPageFile">
+    <!-- Upgrade handling -->
+    <Upgrade Id="9dddd5dc-368c-4929-8721-486baa7ff699">
+      <UpgradeVersion
+          Minimum="1.0.0"
+          Maximum="99.0.0"
+          Property="OLDPRODUCTS"
+          IncludeMinimum="yes"
+          IncludeMaximum="no"
+          MigrateFeatures="yes" />
+    </Upgrade>
 
-          <!-- Tray Script -->
-          <Component Id="TrayScriptComponent" Guid="*">
-            <File Id="TrayScriptFile" Source="..\Build\Payload\ClearPageFile_Tray.ps1" KeyPath="yes" />
-          </Component>
+    <InstallExecuteSequence>
+      <RemoveExistingProducts After="InstallInitialize" />
+    </InstallExecuteSequence>
 
-          <!-- Update Script -->
-          <Component Id="UpdateScriptComponent" Guid="*">
-            <File Id="UpdateScriptFile" Source="..\Build\Payload\Update-ClearPageFile.ps1" KeyPath="yes" />
-          </Component>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="ProgramDataClearPageFile" Name="ClearPageFile">
 
-          <!-- Junction Script -->
-          <Component Id="JunctionScriptComponent" Guid="*">
-            <File Id="JunctionScriptFile" Source="..\Build\Payload\Update-Junction.ps1" KeyPath="yes" />
-          </Component>
+        <!-- Tray Script -->
+        <Component Id="TrayScriptComponent" Guid="*">
+          <File Id="TrayScriptFile"
+                Source="..\Build\Payload\ClearPageFile_Tray.ps1" />
+        </Component>
 
-          <!-- Certificate -->
-          <Component Id="CertComponent" Guid="*">
-            <File Id="CertFile" Source="..\Build\Cert\ClearPageFile.cer" KeyPath="yes" />
-          </Component>
+        <!-- Update Script -->
+        <Component Id="UpdateScriptComponent" Guid="*">
+          <File Id="UpdateScriptFile"
+                Source="..\Build\Payload\Update-ClearPageFile.ps1" />
+        </Component>
 
-        </Directory>
+        <!-- Junction Script -->
+        <Component Id="JunctionScriptComponent" Guid="*">
+          <File Id="JunctionScriptFile"
+                Source="..\Build\Payload\Update-Junction.ps1" />
+        </Component>
+
+        <!-- Certificate -->
+        <Component Id="CertComponent" Guid="*">
+          <File Id="CertFile"
+                Source="..\Build\Cert\ClearPageFile.cer" />
+        </Component>
+
+        <!-- Auto Start -->
+        <Component Id="AutoStartComponent" Guid="*">
+          <RegistryValue
+              Root="HKLM"
+              Key="Software\Microsoft\Windows\CurrentVersion\Run"
+              Name="ClearPageFileTray"
+              Type="string"
+              Value='powershell.exe -ExecutionPolicy Bypass -File "[#TrayScriptFile]"'
+              KeyPath="yes" />
+        </Component>
+
       </Directory>
-    </Directory>
+    </StandardDirectory>
 
-    <!-- Features -->
-    <Feature Id="MainFeature" Title="ClearPageFile" Level="1">
+    <Feature Id="MainFeature"
+             Title="ClearPageFile"
+             Level="1">
+
       <ComponentRef Id="TrayScriptComponent" />
       <ComponentRef Id="UpdateScriptComponent" />
       <ComponentRef Id="JunctionScriptComponent" />
       <ComponentRef Id="CertComponent" />
+      <ComponentRef Id="AutoStartComponent" />
+
     </Feature>
-  </Product>
+
+  </Package>
+
+  <!-- Properties must be inside a Fragment -->
+  <Fragment>
+    <Property Id="IMPORTCERT" Value="1" />   <!-- Default checked -->
+    <Property Id="REMOVE_CERT" Value="1" />  <!-- Default checked -->
+  </Fragment>
+
+  <!-- UI Fragment -->
+  <Fragment>
+    <UI>
+      <Dialog Id="CustomOptionsDlg" Width="370" Height="270" Title="ClearPageFile Options">
+
+        <!-- Import certificate checkbox -->
+        <Control Id="ImportCertCheckbox" Type="CheckBox" X="20" Y="80" Width="330" Height="17"
+                 Property="IMPORTCERT" CheckBoxValue="1"
+                 Text="Import ClearPageFile certificate into LocalMachine store (recommended)" />
+        <Control Id="ImportCertHelp" Type="Hyperlink" X="40" Y="100" Width="300" Height="17"
+                 Text="Learn why certificate import is needed"
+                 Help="https://docs.microsoft.com/en-us/windows/security/certificates" />
+
+        <!-- Remove certificate checkbox -->
+        <Control Id="RemoveCertCheckbox" Type="CheckBox" X="20" Y="130" Width="330" Height="17"
+                 Property="REMOVE_CERT" CheckBoxValue="1"
+                 Text="Remove ClearPageFile certificate on uninstall" />
+        <Control Id="RemoveCertHelp" Type="Hyperlink" X="40" Y="150" Width="300" Height="17"
+                 Text="Learn why certificate removal matters"
+                 Help="https://docs.microsoft.com/en-us/windows/security/certificates" />
+
+        <!-- Navigation buttons -->
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Next">
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Condition="1" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Back">
+          <Publish Event="NewDialog" Value="LicenseAgreementDlg" Condition="1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" Condition="1" />
+        </Control>
+      </Dialog>
+
+      <!-- Insert dialog into sequence -->
+      <InstallUISequence>
+        <Show Dialog="CustomOptionsDlg" Before="VerifyReadyDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+  </Fragment>
+
+  <!-- Custom Actions Fragment -->
+  <Fragment>
+
+    <!-- Import certificate -->
+    <CustomAction Id="ImportCertificate"
+                  FileRef="CertFile"
+                  ExeCommand='powershell.exe -ExecutionPolicy Bypass -Command "Import-Certificate -FilePath \"[#CertFile]\" -CertStoreLocation Cert:\\LocalMachine\\Root"'
+                  Execute="deferred"
+                  Return="check" />
+
+    <!-- Run Update-junction.ps1 -->
+    <CustomAction Id="RunUpdateJunction"
+                  FileRef="JunctionScriptFile"
+                  ExeCommand='powershell.exe -ExecutionPolicy Bypass -File "[#JunctionScriptFile]"'
+                  Execute="deferred"
+                  Return="check" />
+
+    <!-- Property-based custom actions -->
+
+    <CustomAction Id="RemoveCertificate"
+                  Property="REMOVE_CERT_CMD" 
+                  Value='powershell.exe -ExecutionPolicy Bypass -Command "Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Thumbprint -eq \"EA52B801992801CAB82D7753979EA7E81804EF75\" } | Remove-Item"' /> 
+                
+    <CustomAction Id="RemoveJunction"
+                  Property="REMOVE_JUNCTION_CMD"
+                  Value='powershell.exe -ExecutionPolicy Bypass -Command "cmd /c rmdir C:\ProgramData\ClearPageFile\Current"' />
+
+    <InstallExecuteSequence>
+      <!-- Install sequence: certificate first, then junction update -->
+      <Custom Action="ImportCertificate" After="InstallFiles" Condition="IMPORTCERT=1 AND NOT Installed" />
+      <Custom Action="RunUpdateJunction" After="ImportCertificate" Condition="NOT Installed" />
+
+      <!-- Run certificate removal first, then junction removal -->
+
+      <Custom Action="RemoveCertificate" Before="RemoveFiles" Condition="REMOVE_CERT=1 AND REMOVE=ALL" />
+      <Custom Action="RemoveJunction" After="RemoveCertificate" Condition="REMOVE=ALL" /> 
+
+    </InstallExecuteSequence>
+  </Fragment>
+
 </Wix>

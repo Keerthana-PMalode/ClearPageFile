@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+x64/
+
+# WiX outputs
+*.wixpdb
+*.wixobj
+*.msi
+*.cab
+
+# Certificates / signing assets
+Build/Cert/
+*.pfx
+*.p12
+*.snk
+
+# Logs
+*.log
+
+# VS Code
+.vscode/

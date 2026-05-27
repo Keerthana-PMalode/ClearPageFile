@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<Include>
-  <define Name="ProductName" Value="ClearPageFile"/>
-  <define Name="Manufacturer" Value="YourCompany"/>
-  <define Name="Version" Value="1.0.0"/>
-  <define Name="UpgradeCode" Value="{PUT-GUID-HERE}"/>
-</Include>
