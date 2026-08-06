@@ -1,0 +1,47 @@
+namespaces:
+
+  CFG:
+    owner: Build.Configuration
+    count: 4
+
+  CTX:
+    owner: BuildContext Contract
+    count: 38
+
+  STR:
+    owner: StageResult Contract
+    count: 30
+
+  LOG:
+    owner: Build.Logging
+    count: 9
+
+  PIPE:
+    owner: Build Pipeline
+    count: 8
+
+  PRQ:
+    owner: Build.Prerequisites
+    count: 1
+
+  WIX:
+    owner: Build.WiX
+    count: 2
+
+  CTX:
+    owner: BuildContext Contract
+    count: 38
+
+  REL:
+    owner: Build.Release
+    count: 2
+
+  ORC:
+    owner: Build.ps1
+    count: 2
+
+  SIG:
+    owner: Build.Signing
+    count: 2
+
+total_requirements: 98

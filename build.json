@@ -1,0 +1,54 @@
+{
+  "project": {
+    "name": "ClearPageFile",
+    "company": "ClearPageFile Technologies",
+    "description": "Secure Windows Tray Utility"
+  },
+
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+
+  "paths": {
+    "installer": "Installer",
+    "payload": "Build/Payload",
+    "output": "dist",
+    "release": "release",
+    "logs": "logs"
+  },
+
+  "tools": {
+    "dotnet": "9.0",
+    "wix": "6.0",
+    "signtool": true
+  },
+
+    "installer": {
+    "upgradeCode": "9dddd5dc-368c-4929-8721-486baa7ff699",
+    "language": 1033,
+    "installerVersion": 500,
+    "scope": "perMachine"
+  },
+
+  "signing": {
+    "mode": "Development",
+    "pfx": "Build/Certificates/Development.pfx",
+    "publicCertificate": "Build/Certificates/ClearPageFile.cer"
+  },
+
+  "wix": {
+    "project": "Installer/ClearPageFile.wxs"
+  },
+
+  "artifacts": {
+    "generateChecksums": true,
+    "verifySignatures": true
+  },
+
+  "logging": {
+    "level": "Information",
+    "file": true
+  }
+}

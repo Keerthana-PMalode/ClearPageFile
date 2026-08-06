@@ -1,0 +1,79 @@
+version: 1
+
+repository:
+  strategy: SpecificationFirst
+  canonical:
+    - PROJECT_CONTEXT.md
+    - BUILD_FRAMEWORK_SPEC.md
+    - IMPLEMENTATION_GUIDE.md
+
+sources:
+
+  PROJECT_CONTEXT.md:
+    type: canonical
+    id_prefix: CTX
+
+sections:
+
+  CTX-001:
+    title: Project Purpose
+
+  CTX-002:
+    title: Goals
+
+  CTX-003:
+    title: Engineering Principles
+
+  CTX-004:
+    title: Repository Philosophy
+
+  CTX-005:
+    title: Repository Scope
+
+  BUILD_FRAMEWORK_SPEC.md:
+    type: canonical
+    id_prefix: SPEC
+
+derived:
+
+  README.md:
+    audience: Contributors
+
+    purpose: Project overview
+
+    includes:
+      - id: CTX-001
+        mode: summarize
+
+      - id: CTX-002
+        mode: summarize
+
+      - SPEC.BuildOverview
+ 
+  ARCHITECTURE.md:
+    audience: Developers
+
+    purpose: System architecture details
+
+    includes:
+      - SPEC.Architecture
+      - SPEC.Lifecycle
+      - SPEC.Contracts
+      - SPEC.BuildContext  
+
+  BUILD.md:
+    audience: Build Engineers
+
+    includes:
+      - SPEC.BuildStages
+      - SPEC.Configuration
+      - SPEC.Signing
+      - SPEC.Verification
+
+  DECISIONS.md:
+    audience: Future Maintainers
+
+    includes:
+      - SPEC.Decisions
+      - SPEC.Rationale
+      - CTX.EngineeringPrinciples

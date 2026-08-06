@@ -1,0 +1,14 @@
+requirements:
+  - id: CFG-001
+    title: Configuration Loading
+    namespace: CFG
+    owner: Build.Configuration
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: WIX-001
+    title: WiX Build Integration
+    namespace: WIX
+    owner: Build.Wix
+    lifecycle_status: Approved
+    governance_status: Approved

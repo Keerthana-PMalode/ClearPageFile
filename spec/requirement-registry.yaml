@@ -1,0 +1,693 @@
+requirements:
+  - id: CFG-001
+    title: Configuration Loading
+    namespace: CFG
+    owner: Build.Configuration
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CFG-002
+    title: build.json Access Ownership
+    namespace: CFG
+    owner: Build.Configuration
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CFG-003
+    title: Configuration Validation Before Use
+    namespace: CFG
+    owner: Build.Configuration
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CFG-004
+    title: Configuration Immutability After Validation
+    namespace: CFG
+    owner: Build.Configuration
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-001
+    title: BuildContext Contract Definition
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-002
+    title: Shared BuildContext Access Model
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-003
+    title: BuildContext Lifecycle Validity
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-020
+    title: Single BuildContext Instance
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-021
+    title: BuildContext Creation Ownership
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-022
+    title: BuildContext Property Ownership
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-023
+    title: Exclusive Property Ownership
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-024
+    title: Ownership Stability During Execution
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-025
+    title: Owned Property Mutation Control
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-026
+    title: Non-Owned Property Read Access
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-027
+    title: Shared BuildContext Instance Distribution
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-028
+    title: BuildContext Replacement Prevention
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-029
+    title: Orchestrator Ownership Boundary
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-030
+    title: BuildContext Initialization Timing
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-031
+    title: BuildContext Lifecycle State Model
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-032
+    title: BuildContext Completion State
+    namespace: CTX
+    owner: BuildContext Contract
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-040
+    title: "Lifecycle Transition Ordering"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-041
+    title: "Lifecycle State Skip Prevention"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-042
+    title: "Lifecycle State Re-entry Prevention"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-043
+    title: "Lifecycle Status Recording"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-050
+    title: "BuildContext Instance Mutation Control"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-051
+    title: "Property Ownership Mutation Rules"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-052
+    title: "Configuration State Immutability"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-053
+    title: "Environment State Immutability"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-054
+    title: "Artifact Collection Append Policy"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-055
+    title: "Diagnostics Collection Append Policy"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-056
+    title: "Published Artifact Metadata Protection"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-057
+    title: "BuildContext Schema Enforcement"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-060
+    title: "Immutable Property Protection"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-061
+    title: "Immutable Property Access Rules"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-062
+    title: "Immutable Property Violation Handling"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-070
+    title: "BuildContext Runtime Contract Authority"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-071
+    title: "Canonical Module Contract Compliance"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-072
+    title: "BuildContext Contract Definition Scope"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-073
+    title: "Contract Change Governance"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-074
+    title: "Contract Version Compatibility"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-080
+    title: "Property Lifecycle Definition"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-081
+    title: "Property Mutability Definition"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: CTX-082
+    title: "Property Consumer Definition"
+    namespace: "CTX"
+    owner: "BuildContext Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-001
+    title: "StageResult Contract Compliance"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-002
+    title: "Stage Execution Result Representation"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-003
+    title: "StageResult Context Separation"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-004
+    title: "Stage Outcome Information"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-010
+    title: "Stage Identification"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-011
+    title: "Execution Status Representation"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-012
+    title: "Diagnostic Information Capture"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-013
+    title: "Produced Artifact References"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-014
+    title: "Execution Metrics Recording"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-020
+    title: "StageResult Creation Lifecycle"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-021
+    title: "Stage Result Scope Isolation"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-022
+    title: "Completed StageResult Immutability"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-023
+    title: "StageResult Return Contract"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-030
+    title: "Stage Status Model"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-031
+    title: "Status Transition Validation"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-032
+    title: "Completed Status Protection"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-040
+    title: "StageResult Creation Ownership"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-041
+    title: "Orchestrator Consumption Model"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-042
+    title: "StageResult Ownership Retention"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-043
+    title: "StageResult Modification Control"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-050
+    title: "StageResult Immutability Model"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-051
+    title: "Diagnostic Immutability"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-052
+    title: "Artifact Reference Immutability"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-053
+    title: "Completed Result Mutation Protection"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-060
+    title: "Stage Diagnostic Requirements"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-061
+    title: "Failure Diagnostic Capture"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-062
+    title: "Diagnostic Traceability"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-070
+    title: "StageResult Update Ownership"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-071
+    title: "Result Consumption Rules"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: STR-072
+    title: "BuildContext Result Integration"
+    namespace: "STR"
+    owner: "StageResult Contract"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-001
+    title: "Central Logging Ownership"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-002
+    title: "Build Log Record Management"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-003
+    title: "Timestamped Log Entries"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-004
+    title: "Log Severity Classification"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-005
+    title: "Structured Diagnostic Records"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-006
+    title: "Configured Logging Destinations"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-007
+    title: "Console Output Policy Control"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-008
+    title: "File Output Policy Control"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: LOG-009
+    title: "BuildContext Diagnostic Integration"
+    namespace: "LOG"
+    owner: "Build.Logging"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-001
+    title: "Canonical Pipeline Execution Ordering"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-002
+    title: "Mandatory Stage Completion Enforcement"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-003
+    title: "Prerequisite Validation Enforcement"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-004
+    title: "Deterministic Pipeline Execution Ordering"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-005
+    title: "Build Lifecycle Failure Propagation"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-006
+    title: "BuildContext Lifecycle Progress Recording"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-007
+    title: "Dependent Stage Execution Prevention"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PIPE-008
+    title: "Build Lifecycle State Transition Management"
+    namespace: "PIPE"
+    owner: "Build Pipeline"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: PRQ-001
+    title: "Build Environment Validation"
+    namespace: "PRQ"
+    owner: "Build.Prerequisites"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: WIX-001
+    title: "WiX Build Integration"
+    namespace: "WIX"
+    owner: "Build.WiX"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: WIX-002
+    title: "Installer Package Generation"
+    namespace: "WIX"
+    owner: "Build.WiX"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: REL-001
+    title: "Release Artifact Management"
+    namespace: "REL"
+    owner: "Build.Release"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: REL-002
+    title: "Release Packaging and Publication"
+    namespace: "REL"
+    owner: "Build.Release"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: ORC-001
+    title: "Build Pipeline Orchestration"
+    namespace: "ORC"
+    owner: "Build.ps1"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: ORC-002
+    title: "Build Lifecycle Execution Control"
+    namespace: "ORC"
+    owner: "Build.ps1"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: SIG-001
+    title: "Artifact Signing Integration"
+    namespace: "SIG"
+    owner: "Build.Signing"
+    lifecycle_status: Proposed
+    governance_status: Approved
+
+  - id: SIG-002
+    title: "Signing Validation and Integrity Verification"
+    namespace: "SIG"
+    owner: "Build.Signing"
+    lifecycle_status: Proposed
+    governance_status: Approved

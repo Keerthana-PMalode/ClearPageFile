@@ -1,0 +1,34 @@
+# Build output
+dist/*
+release/*
+logs/*
+
+# Preserve folders
+!dist/.gitkeep
+!release/.gitkeep
+!logs/.gitkeep
+
+# MSI / WiX artifacts
+*.msi
+*.cab
+*.wixpdb
+
+# Signing artifacts
+*.sig
+
+# Build metadata
+build-info.json
+SHA256SUMS.txt
+
+# Certificates
+*.pfx
+
+# PowerShell temporary files
+*.tmp
+
+# VS Code
+.vscode/
+
+# Windows files
+Thumbs.db
+Desktop.ini

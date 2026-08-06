@@ -1,0 +1,1091 @@
+Requirements:
+  - id: CFG-001
+    specification_section: "§22 Configuration Contract"
+    implementation_reference: "Build.Configuration Module"
+    verification_method:
+      - CR
+      - UT
+      - IT
+    evidence_reference:
+      - "Code Review Record"
+      - "Configuration Loading Tests"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CFG-002
+    specification_section: "§23 build.json Contract"
+    implementation_reference: "Build.Configuration Module"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Configuration Access Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CFG-003
+    specification_section: "§25 Validation Rules"
+    implementation_reference: "Configuration Validation Logic"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Configuration Validation Test Results"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CFG-004
+    specification_section: "§26 Immutability Requirements"
+    implementation_reference: "Build.Configuration Module"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Configuration Immutability Tests"
+      - "Mutation Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-001
+    specification_section: "§6 BuildContext Contract"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - CR
+      - BV
+    evidence_reference:
+      - "Architecture Review"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-002
+    specification_section: "§6 BuildContext Contract"
+    implementation_reference: "Canonical Modules"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-003
+    specification_section: "§6 BuildContext Contract"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-020
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Code Review Record"
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-021
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Code Review Record"
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-022
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "BuildContext Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-023
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-024
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-025
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Canonical Modules"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Unit Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-026
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Canonical Modules"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Unit Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-027
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-028
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Unit Test Results"
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-029
+    specification_section: "§6 BuildContext Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Code Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-030
+    specification_section: "§6 BuildContext Lifecycle Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-031
+    specification_section: "§6 BuildContext Lifecycle Requirements"
+    implementation_reference: "Build.ps1 State Management"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Lifecycle Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-032
+    specification_section: "§6 BuildContext Lifecycle Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Build Completion Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-040
+    specification_section: "§6 BuildContext State Transition Requirements"
+    implementation_reference: "Build.ps1 State Management"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Lifecycle Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-041
+    specification_section: "§6 BuildContext State Transition Requirements"
+    implementation_reference: "Build.ps1 State Management"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Lifecycle Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-042
+    specification_section: "§6 BuildContext State Transition Requirements"
+    implementation_reference: "Build.ps1 State Management"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Lifecycle Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-043
+    specification_section: "§6 BuildContext State Transition Requirements"
+    implementation_reference: "BuildContext Status"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Status Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-050
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Mutation Validation Tests"
+      - "Build Execution Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-051
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Canonical Modules"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Ownership Enforcement Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-052
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Build.Configuration"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Configuration Immutability Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-053
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Build.Prerequisites"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Environment Immutability Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-054
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Artifact Management"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Artifact Mutation Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-055
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Build.Logging"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Diagnostic Mutation Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-056
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "Artifact Management"
+    verification_method:
+      - AI
+    evidence_reference:
+      - "Artifact Inspection Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-057
+    specification_section: "§6 Mutation Rules"
+    implementation_reference: "BuildContext Schema"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Schema Validation Report"
+      - "Contract Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-060
+    specification_section: "§6 Immutability Requirements"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Immutability Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-061
+    specification_section: "§6 Immutability Requirements"
+    implementation_reference: "Canonical Module Implementations"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Read-Only Access Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-062
+    specification_section: "§6 Immutability Requirements"
+    implementation_reference: "BuildContext Validation Logic"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Contract Violation Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-070
+    specification_section: "§6 Contracts Governance"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-071
+    specification_section: "§6 Contracts Governance"
+    implementation_reference: "Canonical Modules"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Architecture Review Record"
+      - "Integration Validation Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-072
+    specification_section: "§6 Contracts Governance"
+    implementation_reference: "BuildContext Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-073
+    specification_section: "§6 Contracts Governance"
+    implementation_reference: "Change Management Process"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Change Approval Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-074
+    specification_section: "§6 Contracts Governance"
+    implementation_reference: "Version Management Process"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Version Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-080
+    specification_section: "§6 Property Contract Requirements"
+    implementation_reference: "BuildContext Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-081
+    specification_section: "§6 Property Contract Requirements"
+    implementation_reference: "BuildContext Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: CTX-082
+    specification_section: "§6 Property Contract Requirements"
+    implementation_reference: "BuildContext Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-001
+    specification_section: "§7 StageResult Contract"
+    implementation_reference: "Canonical Build Stages"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Code Review Record"
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-002
+    specification_section: "§7 StageResult Contract"
+    implementation_reference: "StageResult Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-003
+    specification_section: "§7 StageResult Contract"
+    implementation_reference: "Build Framework"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-004
+    specification_section: "§7 StageResult Contract"
+    implementation_reference: "StageResult Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-010
+    specification_section: "§7 StageResult Structure Requirements"
+    implementation_reference: "StageResult Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-011
+    specification_section: "§7 StageResult Structure Requirements"
+    implementation_reference: "StageResult Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-012
+    specification_section: "§7 StageResult Structure Requirements"
+    implementation_reference: "StageResult Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-013
+    specification_section: "§7 StageResult Structure Requirements"
+    implementation_reference: "StageResult Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-014
+    specification_section: "§7 StageResult Structure Requirements"
+    implementation_reference: "StageResult Schema"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Schema Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-020
+    specification_section: "§7 StageResult Lifecycle Requirements"
+    implementation_reference: "Stage Execution Framework"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-021
+    specification_section: "§7 StageResult Lifecycle Requirements"
+    implementation_reference: "Stage Execution Framework"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-022
+    specification_section: "§7 StageResult Lifecycle Requirements"
+    implementation_reference: "Stage Execution Framework"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Lifecycle Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-023
+    specification_section: "§7 StageResult Lifecycle Requirements"
+    implementation_reference: "Stage Execution Framework"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-030
+    specification_section: "§7 StageResult Status Model Requirements"
+    implementation_reference: "StageResult Status Model"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Status Model Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-031
+    specification_section: "§7 StageResult Status Model Requirements"
+    implementation_reference: "StageResult Status Model"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Status Transition Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-032
+    specification_section: "§7 StageResult Status Model Requirements"
+    implementation_reference: "StageResult Status Model"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Status Transition Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-040
+    specification_section: "§7 StageResult Ownership Requirements"
+    implementation_reference: "Canonical Build Stages"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Code Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-041
+    specification_section: "§7 StageResult Ownership Requirements"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-042
+    specification_section: "§7 StageResult Ownership Requirements"
+    implementation_reference: "StageResult Contract"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-043
+    specification_section: "§7 StageResult Ownership Requirements"
+    implementation_reference: "StageResult Contract"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Unit Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-050
+    specification_section: "§7 StageResult Immutability Requirements"
+    implementation_reference: "StageResult Implementation"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Immutability Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-051
+    specification_section: "§7 StageResult Immutability Requirements"
+    implementation_reference: "StageResult Diagnostics"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Diagnostic Immutability Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-052
+    specification_section: "§7 StageResult Immutability Requirements"
+    implementation_reference: "StageResult Artifacts"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Artifact Immutability Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-053
+    specification_section: "§7 StageResult Immutability Requirements"
+    implementation_reference: "StageResult Validation"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Contract Violation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-060
+    specification_section: "§7 StageResult Diagnostic Requirements"
+    implementation_reference: "StageResult Diagnostics"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Diagnostic Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-061
+    specification_section: "§7 StageResult Diagnostic Requirements"
+    implementation_reference: "StageResult Diagnostics"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Failure Diagnostic Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-062
+    specification_section: "§7 StageResult Diagnostic Requirements"
+    implementation_reference: "StageResult Diagnostics"
+    verification_method:
+      - AI
+    evidence_reference:
+      - "Diagnostic Traceability Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-070
+    specification_section: "§7 StageResult Update Rules"
+    implementation_reference: "Stage Execution Framework"
+    verification_method:
+      - CR
+      - UT
+    evidence_reference:
+      - "Code Review Record"
+      - "Unit Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-071
+    specification_section: "§7 StageResult Update Rules"
+    implementation_reference: "Build.ps1"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Integration Test Results"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: STR-072
+    specification_section: "§7 StageResult Update Rules"
+    implementation_reference: "BuildContext Integration"
+    verification_method:
+      - IT
+    evidence_reference:
+      - "BuildContext Integration Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-001
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Build.Logging Module"
+    verification_method:
+      - CR
+    evidence_reference:
+      - "Architecture Review Record"
+      - "Module Ownership Review"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-002
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Build.Logging Module"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Logging Creation Tests"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-003
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Logging Timestamp Generation Logic"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Timestamp Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-004
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Logging Severity Handler"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Severity Classification Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-005
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Diagnostic Record Model"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Structured Logging Tests"
+      - "Diagnostic Schema Validation"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-006
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Logging Destination Management"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Destination Validation Tests"
+      - "Logging Configuration Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-007
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "Console Logging Handler"
+    verification_method:
+      - UT
+    evidence_reference:
+      - "Console Output Validation Tests"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-008
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "File Logging Handler"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "File Logging Validation Tests"
+      - "Build Log Inspection Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: LOG-009
+    specification_section: "§Build.Logging Contract"
+    implementation_reference: "BuildContext.Diagnostics Integration"
+    verification_method:
+      - UT
+      - IT
+    evidence_reference:
+      - "Diagnostics Integration Tests"
+      - "BuildContext Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-001
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Build Pipeline Orchestrator"
+    verification_method:
+      - CR
+      - IT
+      - BV
+    evidence_reference:
+      - "Pipeline Execution Tests"
+      - "Build Validation Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-002
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Pipeline Execution Engine"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Stage Sequencing Tests"
+      - "Pipeline Validation Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-003
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Pipeline Dependency Validation"
+    verification_method:
+      - CR
+      - IT
+    evidence_reference:
+      - "Dependency Validation Tests"
+      - "Execution Trace Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-004
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Pipeline Execution Controller"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Pipeline Ordering Tests"
+      - "Execution Trace Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-005
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Failure Propagation Handler"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Failure Propagation Tests"
+      - "Build Execution Logs"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-006
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "BuildContext Status Tracking"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Lifecycle Progression Tests"
+      - "BuildContext Status Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-007
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Dependent Stage Execution Control"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Failure Blocking Tests"
+      - "Pipeline Execution Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PIPE-008
+    specification_section: "§9 Build Pipeline Contract"
+    implementation_reference: "Build Lifecycle Transition Controller"
+    verification_method:
+      - CR
+      - IT
+      - BV
+    evidence_reference:
+      - "Lifecycle Transition Tests"
+      - "State Transition Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: PRQ-001
+    specification_section: "§17 Build.Prerequisites"
+    implementation_reference: "Test-BuildPrerequisites"
+    verification_method:
+      - CR
+      - UT
+      - IT
+      - BV
+    evidence_reference:
+      - "Code Review Record"
+      - "Prerequisite Validation Tests"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: WIX-001
+    specification_section: "§18 Build.WiX"
+    implementation_reference: "Invoke-WixBuild"
+    verification_method:
+      - CR
+      - IT
+      - BV
+    evidence_reference:
+      - "Code Review Record"
+      - "WiX Integration Tests"
+      - "Build Validation Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: WIX-002
+    specification_section: "§18 Build.WiX"
+    implementation_reference: "Invoke-WixBuild"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Installer Packaging Tests"
+      - "Package Validation Reports"
+      - "Artifact Inspection Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: REL-001
+    specification_section: "§19 Build.Release"
+    implementation_reference: "Publish-BuildArtifacts"
+    verification_method:
+      - CR
+      - IT
+      - BV
+    evidence_reference:
+      - "Code Review Record"
+      - "Release Validation Tests"
+      - "Artifact Inspection Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: REL-002
+    specification_section: "§19 Build.Release"
+    implementation_reference: "Invoke-ReleasePublication"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Release Publication Tests"
+      - "Publication Execution Records"
+      - "Release Repository Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: SIG-001
+    specification_section: "§34 Build.Signing"
+    implementation_reference: "Invoke-CodeSigning"
+    verification_method:
+      - CR
+      - UT
+      - BV
+    evidence_reference:
+      - "Code Review Record"
+      - "Signing Validation Tests"
+      - "Build Validation Report"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: SIG-002
+    specification_section: "§30 Signing Standards and Governance / §34 Build.Signing"
+    implementation_reference: "Test-CodeSignatureIntegrity"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Signing Validation Tests"
+      - "Signature Verification Reports"
+      - "Build.Logging Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: ORC-001
+    specification_section: "§20 Build Pipeline Contract"
+    implementation_reference: "Invoke-BuildPipeline"
+    verification_method:
+      - CR
+      - IT
+      - BV
+    evidence_reference:
+      - "Architecture Review Record"
+      - "Pipeline Execution Tests"
+      - "Build Validation Reports"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+
+  - id: ORC-002
+    specification_section: "§20 Build Pipeline Contract"
+    implementation_reference: "Control-BuildLifecycleState"
+    verification_method:
+      - IT
+      - BV
+    evidence_reference:
+      - "Lifecycle Validation Tests"
+      - "Execution Trace Records"
+    verification_status: Not Verified
+    conformance_status: Not Assessed
+

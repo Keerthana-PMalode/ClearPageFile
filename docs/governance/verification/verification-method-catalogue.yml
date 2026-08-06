@@ -1,0 +1,6 @@
+methods:
+  CR: Code Review
+  UT: Unit Test
+  IT: Integration Test
+  BV: Build Validation
+  AI: Artifact Inspection
