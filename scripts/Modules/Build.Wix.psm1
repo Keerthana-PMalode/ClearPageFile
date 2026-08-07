@@ -10,7 +10,8 @@ function Build-WixInstaller {
     )
 
     Write-BuildLog "Starting WiX installer build. Source: $SourcePath Output: $OutputPath"
-    Write-BuildLog "Build mode: $([bool]$Simulate ? 'Simulated' : 'Real')"
+    $buildMode = if ($Simulate) { 'Simulated' } else { 'Real' }
+    Write-BuildLog "Build mode: $buildMode"
 
     if (-not (Test-Path -Path $SourcePath)) {
         Write-BuildLog "WiX source file not found: $SourcePath" -Level 'Error'

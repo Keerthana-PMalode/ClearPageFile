@@ -60,19 +60,19 @@ gantt
     Documentation Manifest :active, p13, after p12, 14d
     %% Location: spec/DOCUMENTATION_MANIFEST.md
     
-    Semantic Versioning :active, p14, after p13, 14d
-    %% Location: build.json, Build/Modules/
+    Semantic Versioning :done, p14, after p13, 14d
+    %% Location: build.json, scripts/Modules/Build.Version.psm1
     
-    Release Automation :active, p15, after p14, 21d
-    %% Location: Build/Modules/Build.Release.psm1
+    Release Automation :done, p15, after p14, 21d
+    %% Location: scripts/Release.ps1, scripts/Modules/Build.Release.psm1
     
-    Checksum & Artifact Verification :p16, after p15, 14d
-    %% Location: release/, dist/
+    Checksum & Artifact Verification :done, p16, after p15, 14d
+    %% Location: release/, dist/, scripts/Modules/Build.ReleaseValidation.psm1
     
-    Build Log Generation :p17, after p16, 14d
-    %% Location: logs/, Build.Logging.psm1
+    Build Log Generation :done, p17, after p16, 14d
+    %% Location: logs/, scripts/Modules/Build.Logging.psm1
     
-    Documentation Expansion :p18, after p17, 21d
+    Documentation Expansion :active, p18, after p17, 21d
     %% Location: docs/, README.md
     
 

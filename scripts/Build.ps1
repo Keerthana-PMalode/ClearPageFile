@@ -79,6 +79,10 @@ Import-Module `
     -Force
 
 Import-Module `
+    "$ModuleRoot\Build.Version.psm1" `
+    -Force
+
+Import-Module `
     "$ModuleRoot\Build.Wix.psm1" `
     -Force
 
@@ -158,6 +162,10 @@ try {
     Get-BuildConfiguration `
         -Path $ConfigFile
 
+    $BuildVersion = Get-BuildVersion -Path $ConfigFile
+    $BuildVersionString = Get-BuildSemanticVersion -VersionObject $BuildVersion
+    $ReleaseVersionRoot = Join-Path $ReleaseRoot $BuildVersionString
+
     if ($DryRun) {
 
         Write-BuildLog "================================="
@@ -165,10 +173,11 @@ try {
         Write-BuildLog "================================="
 
         Write-BuildLog "Configuration: $Configuration"
+        Write-BuildLog "Version: $BuildVersionString"
         Write-BuildLog "Config File: $ConfigFile"
         Write-BuildLog "Build Root: $BuildRoot"
         Write-BuildLog "Dist Folder: $DistRoot"
-        Write-BuildLog "Release Folder: $ReleaseRoot"
+        Write-BuildLog "Release Folder: $ReleaseVersionRoot"
 
         Write-BuildLog "Payload Build: SKIPPED"
         Write-BuildLog "WiX Build: SKIPPED"
@@ -182,6 +191,9 @@ try {
 
     Write-BuildLog `
         "Configuration loaded"
+
+    Write-BuildLog `
+        "Build version: $BuildVersionString"
 
 
     # --------------------------------------------------------
@@ -306,6 +318,8 @@ try {
         -PowerShellVersion $PSVersionTable.PSVersion.ToString() `
         -BuildMachineName $env:COMPUTERNAME
 
+    $buildInfoPath = [System.IO.Path]::ChangeExtension($buildInfoPath, 'json')
+
     $checksumPath = New-BuildChecksums `
         -OutputDirectory $DistRoot
 
@@ -333,13 +347,13 @@ try {
 
     New-Item `
         -ItemType Directory `
-        -Path $ReleaseRoot `
+        -Path $ReleaseVersionRoot `
         -Force |
     Out-Null
 
     $publishedArtifacts = New-BuildReleasePackage `
         -SourcePath $DistRoot `
-        -ReleasePath $ReleaseRoot
+        -ReleasePath $ReleaseVersionRoot
 
     if ($publishedArtifacts.Count -eq 0) {
         Write-BuildLog `
@@ -362,18 +376,25 @@ try {
     $msiSizeKB = if (Test-Path $msiPath) { [math]::Round((Get-Item $msiPath).Length / 1KB, 2) } else { "N/A" }
     $releaseStatus = if ($publishedArtifacts.Count -gt 0) { "Created Successfully" } else { "No Artifacts" }
 
+    $checksumStatus = if (Test-Path (Join-Path $DistRoot 'SHA256SUMS.txt')) { 'Generated' } else { 'Not Generated' }
+    $metadataStatus = if (Test-Path (Join-Path $DistRoot 'build-info.json')) { 'Generated' } else { 'Not Generated' }
+    $signatureStatus = if (Test-Path (Join-Path $DistRoot 'ClearPageFile.msi.sig')) { 'Generated' } else { 'Not Generated' }
+
     Write-BuildLog "BUILD SUMMARY"
-    Write-BuildLog "-------------"
+    Write-BuildLog "=============="
+    Write-BuildLog "Project       : $($BuildConfig.project.name)"
+    Write-BuildLog "Version       : $BuildVersionString"
     Write-BuildLog "Configuration : $Configuration"
-    Write-BuildLog "MSI           : ClearPageFile.msi"
-    Write-BuildLog "Size          : $msiSizeKB KB"
-    Write-BuildLog "Checksum      : Generated"
-    Write-BuildLog "Metadata      : Generated"
-    Write-BuildLog "Release       : $releaseStatus"
+    Write-BuildLog "Installer     : ClearPageFile.msi"
+    Write-BuildLog "MSI Size      : $msiSizeKB KB"
+    Write-BuildLog "SHA256        : $checksumStatus"
+    Write-BuildLog "Metadata      : $metadataStatus"
+    Write-BuildLog "Signature     : $signatureStatus"
+    Write-BuildLog "Release Status: $releaseStatus"
 
     Write-BuildLog `
         "Release Location:"
-    "$ReleaseRoot"
+    "$ReleaseVersionRoot"
 
 
 }

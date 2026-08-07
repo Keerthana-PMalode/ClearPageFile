@@ -1,0 +1,92 @@
+name: ClearPageFile Tagged Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PowerShell
+        uses: Azure/powershell@v2
+        with:
+          inlineScript: Write-Host 'PowerShell ready'
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y
+
+      - name: Validate tag version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)$') {
+            throw "Tag '$tag' must match vMAJOR.MINOR.PATCH"
+          }
+
+          $tagVersion = $Matches.version
+          $buildConfig = Get-Content ./build.json -Raw | ConvertFrom-Json
+          $buildVersion = "$($buildConfig.version.major).$($buildConfig.version.minor).$($buildConfig.version.patch)"
+
+          if ($tagVersion -ne $buildVersion) {
+            throw "Tag version '$tagVersion' does not match build.json version '$buildVersion'."
+          }
+
+          "RELEASE_VERSION=$buildVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Validate environment
+        shell: pwsh
+        run: |
+          ./scripts/Test-Environment.ps1
+
+      - name: Release
+        shell: pwsh
+        run: |
+          ./scripts/Release.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Verify release
+        shell: pwsh
+        run: |
+          ./scripts/Verify.ps1 -ReleasePath ./release/$env:RELEASE_VERSION
+
+      - name: Stage release assets
+        shell: pwsh
+        run: |
+          $version = $env:RELEASE_VERSION
+          $sourceDir = Join-Path $PWD "release/$version"
+          $destDir = Join-Path $PWD "release-assets"
+          New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+
+          Copy-Item -Path (Join-Path $sourceDir "ClearPageFile.msi") -Destination (Join-Path $destDir "ClearPageFile-$version.msi") -Force
+          Copy-Item -Path (Join-Path $sourceDir "SHA256SUMS.txt") -Destination (Join-Path $destDir "SHA256SUMS.txt") -Force
+          Copy-Item -Path (Join-Path $sourceDir "build-info.json") -Destination (Join-Path $destDir "build-info.json") -Force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ClearPageFile ${{ env.RELEASE_VERSION }}
+          draft: false
+          prerelease: false
+          files: |
+            release-assets/ClearPageFile-${{ env.RELEASE_VERSION }}.msi
+            release-assets/SHA256SUMS.txt
+            release-assets/build-info.json
+          fail_on_unmatched_files: true
