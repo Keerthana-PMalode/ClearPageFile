@@ -44,6 +44,7 @@ Import-Module "$PSScriptRoot\Modules\Build.Logging.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.Configuration.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.Version.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.ReleaseValidation.psm1" -Force
+Import-Module "$PSScriptRoot\Modules\Build.Signing.psm1" -Force
 
 Initialize-BuildLogging -LogPath (Join-Path $Root 'logs')
 
@@ -54,7 +55,30 @@ Write-BuildLog "Release entrypoint started"
 Write-BuildLog "Configuration source: $BuildConfigPath"
 Write-BuildLog "Version: $versionString"
 
-& "$PSScriptRoot\Build.ps1" -Configuration Release
+$signingMode = if ($BuildConfig.signing.mode -eq 'Production' -or $env:CLEARPAGEFILE_PFX_PATH -or $env:CLEARPAGEFILE_PFX_PASSWORD) { 'Production' } else { 'Development' }
+$signingSecretPath = $env:CLEARPAGEFILE_PFX_PATH
+$signingSecretPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
+$signingSecretTimestamp = $env:CLEARPAGEFILE_TIMESTAMP_URL
+$signingSecretCertificate = $env:CLEARPAGEFILE_CERTIFICATE_PATH
+
+if ($signingMode -eq 'Production' -and -not $signingSecretPath) {
+    Write-BuildLog 'Production signing requested but no PFX path secret was provided.' -Level 'Error'
+    exit 1
+}
+
+if ($signingMode -eq 'Production' -and -not $signingSecretPassword) {
+    Write-BuildLog 'Production signing requested but no PFX password secret was provided.' -Level 'Error'
+    exit 1
+}
+
+if ($signingMode -eq 'Production') {
+    Write-BuildLog 'Production signing mode enabled using GitHub secrets.'
+}
+else {
+    Write-BuildLog 'Development signing mode enabled.'
+}
+
+& "$PSScriptRoot\Build.ps1" -Configuration Release -SkipSigning:$false
 
 $DistRoot = Join-Path $Root 'dist'
 $ReleaseRoot = Join-Path $Root 'release'

@@ -18,11 +18,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup PowerShell
-        uses: Azure/powershell@v2
-        with:
-          inlineScript: Write-Host 'PowerShell ready'
-
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
@@ -77,6 +72,19 @@ jobs:
           Copy-Item -Path (Join-Path $sourceDir "ClearPageFile.msi") -Destination (Join-Path $destDir "ClearPageFile-$version.msi") -Force
           Copy-Item -Path (Join-Path $sourceDir "SHA256SUMS.txt") -Destination (Join-Path $destDir "SHA256SUMS.txt") -Force
           Copy-Item -Path (Join-Path $sourceDir "build-info.json") -Destination (Join-Path $destDir "build-info.json") -Force
+
+      - name: Write release summary
+        shell: pwsh
+        run: |
+          $summary = @(
+            "# ClearPageFile release summary",
+            "- Tag: ${{ github.ref_name }}",
+            "- Version: $env:RELEASE_VERSION",
+            "- MSI: release-assets/ClearPageFile-$env:RELEASE_VERSION.msi",
+            "- Checksums: release-assets/SHA256SUMS.txt",
+            "- Metadata: release-assets/build-info.json"
+          )
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

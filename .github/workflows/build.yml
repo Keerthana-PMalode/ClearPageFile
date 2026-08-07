@@ -58,6 +58,24 @@ jobs:
         run: |
           ./scripts/Verify.ps1 -ReleasePath ./release/$env:RELEASE_VERSION
 
+      - name: Validate installer
+        shell: pwsh
+        run: |
+          ./tests/Test-SigningSupport.ps1
+          ./tests/Validate-Installer.ps1 -MsiPath ./release/$env:RELEASE_VERSION/ClearPageFile.msi -ReleasePath ./release/$env:RELEASE_VERSION
+
+      - name: Write workflow summary
+        shell: pwsh
+        run: |
+          $summary = @(
+            "# ClearPageFile build summary",
+            "- Version: $env:RELEASE_VERSION",
+            "- MSI: release/$env:RELEASE_VERSION/ClearPageFile.msi",
+            "- Checksums: release/$env:RELEASE_VERSION/SHA256SUMS.txt",
+            "- Metadata: release/$env:RELEASE_VERSION/build-info.json"
+          )
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -67,3 +85,4 @@ jobs:
             release/${{ env.RELEASE_VERSION }}/SHA256SUMS.txt
             release/${{ env.RELEASE_VERSION }}/build-info.json
           if-no-files-found: error
+          retention-days: 30

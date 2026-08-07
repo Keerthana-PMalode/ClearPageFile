@@ -81,7 +81,7 @@ gantt
     %% ------------------------------------------------------------------------
     section Phase 4 - CI/CD & Production
 
-    GitHub Actions CI/CD :p19, after p18, 21d
+    GitHub Actions CI/CD :done, p19, after p18, 21d
     %% Location: .github/workflows/
     
     Automated Releases :p20, after p19, 14d

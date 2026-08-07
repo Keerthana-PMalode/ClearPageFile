@@ -22,6 +22,7 @@ SHA256SUMS.txt
 
 # Certificates
 *.pfx
+*.key
 
 # PowerShell temporary files
 *.tmp

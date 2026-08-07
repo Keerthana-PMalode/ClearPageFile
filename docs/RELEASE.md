@@ -66,3 +66,10 @@ When a tag such as `v1.2.3` is pushed:
    - `build-info.json`
 
 Release artifacts remain under `release/<version>/` and are not published with logs.
+
+## Release Lifecycle
+
+- Development builds validate locally and produce release artifacts under `release/<version>/`.
+- CI builds run the same build and verification steps and upload artifacts for review.
+- Tagged releases create a GitHub Release and publish the validated release assets.
+- Production signing is optional and is enabled only when the required secrets are available.

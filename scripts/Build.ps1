@@ -166,6 +166,16 @@ try {
     $BuildVersionString = Get-BuildSemanticVersion -VersionObject $BuildVersion
     $ReleaseVersionRoot = Join-Path $ReleaseRoot $BuildVersionString
 
+    $signingMode = 'Development'
+    if ($BuildConfig.signing.mode -eq 'Production' -or $env:CLEARPAGEFILE_PFX_PATH -or $env:CLEARPAGEFILE_PFX_PASSWORD) {
+        $signingMode = 'Production'
+    }
+
+    $signingPfxPath = $env:CLEARPAGEFILE_PFX_PATH
+    $signingPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
+    $signingTimestampUrl = $env:CLEARPAGEFILE_TIMESTAMP_URL
+    $signingCertificatePath = $env:CLEARPAGEFILE_CERTIFICATE_PATH
+
     if ($DryRun) {
 
         Write-BuildLog "================================="
@@ -288,9 +298,23 @@ try {
             "Signing artifacts"
 
 
-        Sign-BuildArtifact `
+        $signingResult = Sign-BuildArtifact `
             -Path `
-            "$DistRoot\ClearPageFile.msi"
+            "$DistRoot\ClearPageFile.msi" `
+            -Mode `
+            $signingMode `
+            -PfxPath `
+            $signingPfxPath `
+            -Password `
+            $signingPassword `
+            -TimestampUrl `
+            $signingTimestampUrl `
+            -CertificatePath `
+            $signingCertificatePath
+
+        if (-not $signingResult) {
+            throw "Artifact signing failed for mode '$signingMode'."
+        }
     }
     else {
 
