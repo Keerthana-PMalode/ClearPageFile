@@ -13,7 +13,6 @@ function Test-BuildOutput {
 
     $requiredArtifacts = @(
         "ClearPageFile.msi",
-        "ClearPageFile.msi.sig",
         "build-info.json",
         "SHA256SUMS.txt"
     )
@@ -33,6 +32,16 @@ function Test-BuildOutput {
 
         Write-BuildLog "Verified artifact: $artifactPath ($($item.Length) bytes)"
     }
+
+    $msiPath = Join-Path $Path 'ClearPageFile.msi'
+    $signature = Get-AuthenticodeSignature -FilePath $msiPath -ErrorAction SilentlyContinue
+    if (-not $signature -or $signature.Status -ne 'Valid') {
+        $status = if ($signature) { $signature.Status } else { 'Unavailable' }
+        Write-BuildLog "MSI Authenticode signature is invalid: $status" -Level 'Error'
+        return $false
+    }
+
+    Write-BuildLog "Verified MSI Authenticode signature: $($signature.SignerCertificate.Thumbprint)"
 
     Write-BuildLog "Build output verification completed successfully. All required artifacts present and valid."
     return $true

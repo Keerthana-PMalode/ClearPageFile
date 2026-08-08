@@ -33,7 +33,6 @@ If `-Version` is supplied, the script validates that it matches the version bloc
 Release artifacts are packaged under a versioned folder such as `release/1.0.0/` and contain:
 
 - `ClearPageFile.msi`
-- `ClearPageFile.msi.sig`
 - `build-info.json`
 - `SHA256SUMS.txt`
 
@@ -44,13 +43,13 @@ Release validation confirms:
 - the MSI exists and is non-empty
 - build metadata is valid JSON
 - checksums are present when enabled in `build.json`
-- signature markers are present when signature verification is enabled
+- the MSI has a valid Authenticode signature when signature verification is enabled
 - the release folder contains the expected packaged artifacts
 
 ## Build Modes
 
 - Development builds use the local build scripts for validation and packaging.
-- CI builds use [.github/workflows/build.yml](.github/workflows/build.yml) to validate the environment, build, release, verify, and upload release artifacts.
+- CI builds use [.github/workflows/build.yml](.github/workflows/build.yml) to validate the environment, build, verify `dist/`, and upload build artifacts.
 - Tagged releases use [.github/workflows/release.yml](.github/workflows/release.yml) when a Git tag matching `v*` is pushed.
 
 ## Tagged Release Publishing
@@ -70,6 +69,6 @@ Release artifacts remain under `release/<version>/` and are not published with l
 ## Release Lifecycle
 
 - Development builds validate locally and produce release artifacts under `release/<version>/`.
-- CI builds run the same build and verification steps and upload artifacts for review.
+- CI builds verify `dist/` artifacts and upload them for review without creating release packages.
 - Tagged releases create a GitHub Release and publish the validated release assets.
 - Production signing is optional and is enabled only when the required secrets are available.

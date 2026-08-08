@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param()
+param(
+    [string]$MsiPath
+)
 
 $modulePath = Join-Path $PSScriptRoot '..\scripts\Modules\Build.Signing.psm1'
 $loggingModulePath = Join-Path $PSScriptRoot '..\scripts\Modules\Build.Logging.psm1'
@@ -24,7 +26,15 @@ function New-TestArtifact {
     param([string]$Name)
 
     $artifactPath = Join-Path $env:TEMP $Name
-    Set-Content -Path $artifactPath -Value 'test artifact' -Force
+    $sourceMsi = $MsiPath
+    if (-not $sourceMsi) {
+        $sourceMsi = Join-Path $PSScriptRoot '..\dist\ClearPageFile.msi'
+    }
+    if (-not (Test-Path -Path $sourceMsi)) {
+        throw "A built MSI is required for signing validation: $sourceMsi"
+    }
+
+    Copy-Item -Path $sourceMsi -Destination $artifactPath -Force
     return $artifactPath
 }
 
@@ -37,11 +47,17 @@ function Remove-TestArtifact {
 }
 
 try {
+    $buildConfig = Get-Content -Path (Join-Path $PSScriptRoot '..\build.json') -Raw | ConvertFrom-Json
+    $timestampUrl = $buildConfig.signing.timestampUrl
+    $developmentThumbprint = $buildConfig.signing.developmentThumbprint
+    $signTool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    Assert-True -Condition ($null -ne $signTool) -Message 'signtool.exe must be available on PATH for signing validation.'
+
     $missingPfxPath = Join-Path $env:TEMP 'missing-production.pfx'
-    $missingArtifact = New-TestArtifact -Name 'clearpagefile-missing-signing-test.bin'
+    $missingArtifact = New-TestArtifact -Name 'clearpagefile-missing-signing-test.msi'
 
     try {
-        $result = Sign-BuildArtifact -Path $missingArtifact -Mode 'Production' -PfxPath $missingPfxPath -Password 'secret'
+        $result = Sign-BuildArtifact -Path $missingArtifact -Mode 'Production' -PfxPath $missingPfxPath -Password 'secret' -TimestampUrl $timestampUrl
         Assert-True -Condition ($result -eq $false) -Message 'Missing production certificate should cause the helper to return false.'
         Write-Host 'PASS  Missing production certificate handled correctly'
         $testResults += 'PASS  Missing production certificate handled correctly'
@@ -57,10 +73,10 @@ try {
     $developmentCertificatePath = Join-Path $PSScriptRoot '..\Build\Certificates\ClearPageFile-Development.cer'
     Assert-True -Condition (Test-Path -Path $developmentCertificatePath) -Message 'Development certificate not found.'
 
-    $developmentArtifact = New-TestArtifact -Name 'clearpagefile-development-signing-test.bin'
+    $developmentArtifact = New-TestArtifact -Name 'clearpagefile-development-signing-test.msi'
 
     try {
-        $developmentResult = Sign-BuildArtifact -Path $developmentArtifact -Mode 'Development'
+        $developmentResult = Sign-BuildArtifact -Path $developmentArtifact -Mode 'Development' -TimestampUrl $timestampUrl -DevelopmentThumbprint $developmentThumbprint -ExpectedThumbprint $developmentThumbprint
         Assert-True -Condition ($developmentResult -eq $true) -Message 'Development signing should succeed.'
 
         $signature = Get-AuthenticodeSignature -FilePath $developmentArtifact -ErrorAction Stop
@@ -83,16 +99,15 @@ try {
     finally {
         Start-Sleep -Milliseconds 500
         Remove-TestArtifact -Path $developmentArtifact
-        Remove-TestArtifact -Path "$developmentArtifact.sig"
     }
 
     $pfxPath = $env:CLEARPAGEFILE_PFX_PATH
     $pfxPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
     if ($pfxPath -and $pfxPassword -and (Test-Path -Path $pfxPath)) {
-        $productionArtifact = New-TestArtifact -Name 'clearpagefile-production-signing-test.bin'
+        $productionArtifact = New-TestArtifact -Name 'clearpagefile-production-signing-test.msi'
 
         try {
-            $productionResult = Sign-BuildArtifact -Path $productionArtifact -Mode 'Production' -PfxPath $pfxPath -Password $pfxPassword
+            $productionResult = Sign-BuildArtifact -Path $productionArtifact -Mode 'Production' -PfxPath $pfxPath -Password $pfxPassword -TimestampUrl $timestampUrl -ExpectedThumbprint $buildConfig.signing.productionThumbprint
             Assert-True -Condition ($productionResult -eq $true) -Message 'Production signing should succeed when provided with a valid PFX.'
 
             $productionSignature = Get-AuthenticodeSignature -FilePath $productionArtifact -ErrorAction Stop
@@ -107,7 +122,6 @@ try {
         }
         finally {
             Remove-TestArtifact -Path $productionArtifact
-            Remove-TestArtifact -Path "$productionArtifact.sig"
         }
     }
     else {

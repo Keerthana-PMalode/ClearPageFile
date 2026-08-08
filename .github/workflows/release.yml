@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version in MAJOR.MINOR.PATCH format
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -11,6 +17,7 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    environment: production
 
     steps:
       - name: Checkout repository
@@ -31,7 +38,12 @@ jobs:
       - name: Validate tag version
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            "v${{ inputs.version }}"
+          }
+          else {
+            "${{ github.ref_name }}"
+          }
           if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+)$') {
             throw "Tag '$tag' must match vMAJOR.MINOR.PATCH"
           }
@@ -46,6 +58,51 @@ jobs:
 
           "RELEASE_VERSION=$buildVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      - name: Restore production signing certificate
+        shell: pwsh
+        env:
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          if ([string]::IsNullOrWhiteSpace($env:SIGNING_CERTIFICATE)) {
+            throw 'SIGNING_CERTIFICATE is unavailable.'
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:SIGNING_CERTIFICATE_PASSWORD)) {
+            throw 'SIGNING_CERTIFICATE_PASSWORD is unavailable.'
+          }
+
+          $certPath = Join-Path $env:RUNNER_TEMP 'ClearPageFile-signing.pfx'
+          try {
+            [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:SIGNING_CERTIFICATE))
+          }
+          catch {
+            throw "Signing certificate restoration failed: $($_.Exception.Message)"
+          }
+
+          if (-not (Test-Path -LiteralPath $certPath -PathType Leaf) -or (Get-Item -LiteralPath $certPath).Length -eq 0) {
+            throw 'Signing certificate restoration failed.'
+          }
+
+          "CLEARPAGEFILE_PFX_PATH=$certPath" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "CLEARPAGEFILE_PFX_PASSWORD=$env:SIGNING_CERTIFICATE_PASSWORD" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Validate SignTool
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $signTool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+          if (-not $signTool) {
+            throw 'signtool.exe was not found on PATH.'
+          }
+
+          & $signTool.Source sign /?
+          if ($LASTEXITCODE -ne 0) {
+            throw "signtool.exe validation failed with exit code $LASTEXITCODE."
+          }
+
       - name: Validate environment
         shell: pwsh
         run: |
@@ -59,7 +116,9 @@ jobs:
       - name: Verify release
         shell: pwsh
         run: |
-          ./scripts/Verify.ps1 -ReleasePath ./release/$env:RELEASE_VERSION
+          ./scripts/Verify.ps1 `
+            -ArtifactPath ./release/$env:RELEASE_VERSION `
+            -VerificationMode Release
 
       - name: Stage release assets
         shell: pwsh
@@ -98,3 +157,11 @@ jobs:
             release-assets/SHA256SUMS.txt
             release-assets/build-info.json
           fail_on_unmatched_files: true
+
+      - name: Remove restored signing certificate
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:CLEARPAGEFILE_PFX_PATH -and (Test-Path -LiteralPath $env:CLEARPAGEFILE_PFX_PATH)) {
+            Remove-Item -LiteralPath $env:CLEARPAGEFILE_PFX_PATH -Force
+          }

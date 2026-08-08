@@ -15,9 +15,7 @@ param(
 
     [string]$Password,
 
-    [string]$TimestampUrl,
-
-    [string]$CertificatePath
+    [string]$TimestampUrl
 )
 
 $Root = Split-Path -Parent $PSScriptRoot
@@ -26,7 +24,26 @@ Import-Module "$PSScriptRoot\Modules\Build.Signing.psm1" -Force
 
 Initialize-BuildLogging -LogPath (Join-Path $Root 'logs')
 
-$result = Sign-BuildArtifact -Path $Path -Mode $Mode -PfxPath $PfxPath -Password $Password -TimestampUrl $TimestampUrl -CertificatePath $CertificatePath
+$buildConfig = Get-Content -Path (Join-Path $Root 'build.json') -Raw | ConvertFrom-Json
+if (-not $TimestampUrl) {
+    $TimestampUrl = $buildConfig.signing.timestampUrl
+}
+
+$expectedThumbprint = if ($Mode -eq 'Development') {
+    $buildConfig.signing.developmentThumbprint
+}
+else {
+    $buildConfig.signing.productionThumbprint
+}
+
+$result = Sign-BuildArtifact `
+    -Path $Path `
+    -Mode $Mode `
+    -PfxPath $PfxPath `
+    -Password $Password `
+    -TimestampUrl $TimestampUrl `
+    -DevelopmentThumbprint $buildConfig.signing.developmentThumbprint `
+    -ExpectedThumbprint $expectedThumbprint
 if (-not $result) {
     throw "Signing failed for $Path"
 }

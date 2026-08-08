@@ -10,7 +10,6 @@
     - MSI build
     - Signing
     - Verification
-    - Release packaging
 
 .EXAMPLE
     .\Build.ps1
@@ -50,7 +49,6 @@ $ModuleRoot = Join-Path $PSScriptRoot "Modules"
 $ConfigFile = Join-Path $Root "build.json"
 
 $DistRoot = Join-Path $Root "dist"
-$ReleaseRoot = Join-Path $Root "release"
 $LogRoot = Join-Path $Root "logs"
 
 
@@ -164,7 +162,6 @@ try {
 
     $BuildVersion = Get-BuildVersion -Path $ConfigFile
     $BuildVersionString = Get-BuildSemanticVersion -VersionObject $BuildVersion
-    $ReleaseVersionRoot = Join-Path $ReleaseRoot $BuildVersionString
 
     $signingMode = 'Development'
     if ($BuildConfig.signing.mode -eq 'Production' -or $env:CLEARPAGEFILE_PFX_PATH -or $env:CLEARPAGEFILE_PFX_PASSWORD) {
@@ -173,8 +170,9 @@ try {
 
     $signingPfxPath = $env:CLEARPAGEFILE_PFX_PATH
     $signingPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
-    $signingTimestampUrl = $env:CLEARPAGEFILE_TIMESTAMP_URL
-    $signingCertificatePath = $env:CLEARPAGEFILE_CERTIFICATE_PATH
+    $signingTimestampUrl = if ($env:CLEARPAGEFILE_TIMESTAMP_URL) { $env:CLEARPAGEFILE_TIMESTAMP_URL } else { $BuildConfig.signing.timestampUrl }
+    $developmentThumbprint = $BuildConfig.signing.developmentThumbprint
+    $expectedThumbprint = if ($signingMode -eq 'Development') { $developmentThumbprint } else { $BuildConfig.signing.productionThumbprint }
 
     if ($DryRun) {
 
@@ -187,7 +185,6 @@ try {
         Write-BuildLog "Config File: $ConfigFile"
         Write-BuildLog "Build Root: $BuildRoot"
         Write-BuildLog "Dist Folder: $DistRoot"
-        Write-BuildLog "Release Folder: $ReleaseVersionRoot"
 
         Write-BuildLog "Payload Build: SKIPPED"
         Write-BuildLog "WiX Build: SKIPPED"
@@ -217,8 +214,7 @@ try {
 
         Remove-BuildArtifacts `
             -Paths @(
-            $DistRoot,
-            $ReleaseRoot
+            $DistRoot
         )
     }
 
@@ -294,26 +290,33 @@ try {
 
     if (!$SkipSigning) {
 
-        Write-BuildLog `
-            "Signing artifacts"
+        Write-BuildLog "Signing final release artifacts"
 
+        $signingTargets = @(
+            (Join-Path $DistRoot 'ClearPageFile.msi')
+        )
 
-        $signingResult = Sign-BuildArtifact `
-            -Path `
-            "$DistRoot\ClearPageFile.msi" `
-            -Mode `
-            $signingMode `
-            -PfxPath `
-            $signingPfxPath `
-            -Password `
-            $signingPassword `
-            -TimestampUrl `
-            $signingTimestampUrl `
-            -CertificatePath `
-            $signingCertificatePath
+        if ($signingTargets.Count -eq 0) {
+            throw 'No signing targets were configured.'
+        }
 
-        if (-not $signingResult) {
-            throw "Artifact signing failed for mode '$signingMode'."
+        foreach ($signingTarget in $signingTargets) {
+            if (-not (Test-Path -LiteralPath $signingTarget -PathType Leaf)) {
+                throw "Configured signing target was not found: $signingTarget"
+            }
+
+            $signingResult = Sign-BuildArtifact `
+                -Path $signingTarget `
+                -Mode $signingMode `
+                -PfxPath $signingPfxPath `
+                -Password $signingPassword `
+                -TimestampUrl $signingTimestampUrl `
+                -DevelopmentThumbprint $developmentThumbprint `
+                -ExpectedThumbprint $expectedThumbprint
+
+            if (-not $signingResult) {
+                throw "Artifact signing failed for '$signingTarget' in mode '$signingMode'."
+            }
         }
     }
     else {
@@ -362,34 +365,6 @@ try {
 
 
     # --------------------------------------------------------
-    # Release Package
-    # --------------------------------------------------------
-
-    Write-BuildLog `
-        "Creating release package"
-
-
-    New-Item `
-        -ItemType Directory `
-        -Path $ReleaseVersionRoot `
-        -Force |
-    Out-Null
-
-    $publishedArtifacts = New-BuildReleasePackage `
-        -SourcePath $DistRoot `
-        -ReleasePath $ReleaseVersionRoot
-
-    if ($publishedArtifacts.Count -eq 0) {
-        Write-BuildLog `
-            "No publishable artifacts were found in dist. Review build output and artifact patterns." `
-            -Level 'Warning'
-    }
-
-    Write-BuildLog `
-        "Source payload scripts, installer source files, and development assets are intentionally excluded from release packaging."
-
-
-    # --------------------------------------------------------
     # Complete
     # --------------------------------------------------------
 
@@ -398,11 +373,11 @@ try {
 
     $msiPath = Join-Path $DistRoot "ClearPageFile.msi"
     $msiSizeKB = if (Test-Path $msiPath) { [math]::Round((Get-Item $msiPath).Length / 1KB, 2) } else { "N/A" }
-    $releaseStatus = if ($publishedArtifacts.Count -gt 0) { "Created Successfully" } else { "No Artifacts" }
 
     $checksumStatus = if (Test-Path (Join-Path $DistRoot 'SHA256SUMS.txt')) { 'Generated' } else { 'Not Generated' }
     $metadataStatus = if (Test-Path (Join-Path $DistRoot 'build-info.json')) { 'Generated' } else { 'Not Generated' }
-    $signatureStatus = if (Test-Path (Join-Path $DistRoot 'ClearPageFile.msi.sig')) { 'Generated' } else { 'Not Generated' }
+    $signature = Get-AuthenticodeSignature -FilePath $msiPath -ErrorAction SilentlyContinue
+    $signatureStatus = if ($signature -and $signature.Status -eq 'Valid') { 'Verified' } else { 'Not Verified' }
 
     Write-BuildLog "BUILD SUMMARY"
     Write-BuildLog "=============="
@@ -414,11 +389,7 @@ try {
     Write-BuildLog "SHA256        : $checksumStatus"
     Write-BuildLog "Metadata      : $metadataStatus"
     Write-BuildLog "Signature     : $signatureStatus"
-    Write-BuildLog "Release Status: $releaseStatus"
-
-    Write-BuildLog `
-        "Release Location:"
-    "$ReleaseVersionRoot"
+    Write-BuildLog "Build Output   : $DistRoot"
 
 
 }

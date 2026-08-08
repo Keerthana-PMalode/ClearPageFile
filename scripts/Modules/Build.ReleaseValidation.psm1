@@ -77,9 +77,45 @@ function Test-BuildArtifactIntegrity {
         $result.Errors += 'SHA256SUMS.txt is required but was not found.'
     }
 
-    if (($BuildConfig.artifacts.verifySignatures -eq $true) -and -not (Test-Path -Path (Join-Path $ReleasePath 'ClearPageFile.msi.sig'))) {
-        $result.Success = $false
-        $result.Errors += 'Signature marker is required but was not found.'
+    $checksumPath = Join-Path $ReleasePath 'SHA256SUMS.txt'
+    if (($BuildConfig.artifacts.generateChecksums -eq $true) -and (Test-Path -LiteralPath $checksumPath)) {
+        try {
+            $checksumEntries = @{}
+            foreach ($line in Get-Content -LiteralPath $checksumPath) {
+                if ($line -match '^(?<hash>[A-Fa-f0-9]{64})\s{2}(?<name>.+)$') {
+                    $checksumEntries[$Matches.name] = $Matches.hash.ToUpperInvariant()
+                }
+            }
+
+            foreach ($artifact in @('ClearPageFile.msi', 'build-info.json')) {
+                $artifactPath = Join-Path $ReleasePath $artifact
+                if (-not $checksumEntries.ContainsKey($artifact)) {
+                    $result.Success = $false
+                    $result.Errors += "Checksum manifest is missing $artifact."
+                    continue
+                }
+
+                $actualHash = (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash.ToUpperInvariant()
+                if ($checksumEntries[$artifact] -ne $actualHash) {
+                    $result.Success = $false
+                    $result.Errors += "Checksum mismatch for $artifact."
+                }
+            }
+        }
+        catch {
+            $result.Success = $false
+            $result.Errors += "Unable to validate checksum manifest: $($_.Exception.Message)"
+        }
+    }
+
+    if ($BuildConfig.artifacts.verifySignatures -eq $true) {
+        $msiPath = Join-Path $ReleasePath 'ClearPageFile.msi'
+        $signature = Get-AuthenticodeSignature -FilePath $msiPath -ErrorAction SilentlyContinue
+        if (-not $signature -or $signature.Status -ne 'Valid') {
+            $result.Success = $false
+            $status = if ($signature) { $signature.Status } else { 'Unavailable' }
+            $result.Errors += "MSI Authenticode signature is invalid: $status"
+        }
     }
 
     if (Test-Path -Path (Join-Path $ReleasePath 'build-info.json')) {
@@ -121,14 +157,10 @@ function Test-BuildRelease {
         return $result
     }
 
-    $releaseArtifacts = @('ClearPageFile.msi', 'ClearPageFile.msi.sig', 'build-info.json', 'SHA256SUMS.txt')
+    $releaseArtifacts = @('ClearPageFile.msi', 'build-info.json', 'SHA256SUMS.txt')
     foreach ($artifact in $releaseArtifacts) {
         $distArtifact = Join-Path $DistPath $artifact
         $releaseArtifact = Join-Path $ReleasePath $artifact
-        if ($artifact -eq 'ClearPageFile.msi.sig' -and -not (Test-Path -Path $distArtifact)) {
-            continue
-        }
-
         if (($artifact -eq 'SHA256SUMS.txt') -and -not ($BuildConfig.artifacts.generateChecksums)) {
             continue
         }

@@ -5,7 +5,9 @@ on:
     branches:
       - main
       - master
+
   pull_request:
+
   workflow_dispatch:
 
 jobs:
@@ -15,11 +17,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup PowerShell
-        uses: Azure/powershell@v2
-        with:
-          inlineScript: Write-Host 'PowerShell ready'
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -48,21 +45,18 @@ jobs:
         run: |
           ./scripts/Build.ps1
 
-      - name: Release
+      - name: Verify build artifacts
         shell: pwsh
         run: |
-          ./scripts/Release.ps1
-
-      - name: Verify release
-        shell: pwsh
-        run: |
-          ./scripts/Verify.ps1 -ReleasePath ./release/$env:RELEASE_VERSION
+          ./scripts/Verify.ps1 -ArtifactPath ./dist -VerificationMode Build
 
       - name: Validate installer
         shell: pwsh
         run: |
-          ./tests/Test-SigningSupport.ps1
-          ./tests/Validate-Installer.ps1 -MsiPath ./release/$env:RELEASE_VERSION/ClearPageFile.msi -ReleasePath ./release/$env:RELEASE_VERSION
+          ./tests/Test-SigningSupport.ps1 -MsiPath ./dist/ClearPageFile.msi
+          ./tests/Validate-Installer.ps1 `
+            -MsiPath ./dist/ClearPageFile.msi `
+            -ReleasePath ./dist
 
       - name: Write workflow summary
         shell: pwsh
@@ -70,19 +64,22 @@ jobs:
           $summary = @(
             "# ClearPageFile build summary",
             "- Version: $env:RELEASE_VERSION",
-            "- MSI: release/$env:RELEASE_VERSION/ClearPageFile.msi",
-            "- Checksums: release/$env:RELEASE_VERSION/SHA256SUMS.txt",
-            "- Metadata: release/$env:RELEASE_VERSION/build-info.json"
+            "- MSI: dist/ClearPageFile.msi",
+            "- Checksums: dist/SHA256SUMS.txt",
+            "- Metadata: dist/build-info.json"
           )
-          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
 
-      - name: Upload release artifacts
+          $summary | Out-File `
+            -FilePath $env:GITHUB_STEP_SUMMARY `
+            -Encoding utf8
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: release-artifacts
+          name: build-artifacts
           path: |
-            release/${{ env.RELEASE_VERSION }}/ClearPageFile.msi
-            release/${{ env.RELEASE_VERSION }}/SHA256SUMS.txt
-            release/${{ env.RELEASE_VERSION }}/build-info.json
+            dist/ClearPageFile.msi
+            dist/SHA256SUMS.txt
+            dist/build-info.json
           if-no-files-found: error
           retention-days: 30

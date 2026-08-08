@@ -1,9 +1,9 @@
 function Sign-BuildArtifact {
     param(
-        [Parameter(Mandatory=$true)]
+        [Parameter(Mandatory = $true)]
         [string]$Path,
 
-        [ValidateSet('Development','Production')]
+        [ValidateSet('Development', 'Production')]
         [string]$Mode = 'Development',
 
         [string]$PfxPath,
@@ -12,84 +12,86 @@ function Sign-BuildArtifact {
 
         [string]$TimestampUrl,
 
-        [string]$CertificatePath
+        [string]$DevelopmentThumbprint,
+
+        [string]$ExpectedThumbprint
     )
 
-    Write-BuildLog "Starting artifact signing for: $Path"
+    Write-BuildLog "Signing target: $Path"
     Write-BuildLog "Signing mode: $Mode"
 
-    if (-not (Test-Path -Path $Path)) {
-        Write-BuildLog "Artifact not found: $Path" -Level 'Error'
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Write-BuildLog "Signing target was not found: $Path" -Level 'Error'
         return $false
     }
 
-    if ($Mode -eq 'Production') {
-        if (-not $PfxPath -or -not (Test-Path -Path $PfxPath)) {
-            Write-BuildLog "Production signing requested but PFX was not provided or is missing." -Level 'Error'
-            return $false
-        }
+    if ([string]::IsNullOrWhiteSpace($TimestampUrl)) {
+        Write-BuildLog 'An RFC 3161 timestamp URL is required for artifact signing.' -Level 'Error'
+        return $false
+    }
 
-        if (-not $Password) {
-            Write-BuildLog "Production signing requested but no password was provided." -Level 'Error'
-            return $false
-        }
-
-        try {
-            $signatureMarker = "$Path.sig"
-            $certificatePathToUse = if ($CertificatePath) { $CertificatePath } else { $PfxPath }
-            if (-not (Test-Path -Path $certificatePathToUse)) {
-                Write-BuildLog "Production signing requested but certificate path was not found: $certificatePathToUse" -Level 'Error'
-                return $false
-            }
-
-            $signtool = Get-Command signtool -ErrorAction SilentlyContinue
-            if (-not $signtool) {
-                Write-BuildLog 'signtool is not available for production signing.' -Level 'Error'
-                return $false
-            }
-
-            $commandArgs = @('sign', '/f', $PfxPath, '/p', $Password, '/fd', 'SHA256', $Path)
-            if ($TimestampUrl) {
-                $commandArgs += @('/t', $TimestampUrl)
-            }
-
-            & $signtool.Source @commandArgs
-            if ($LASTEXITCODE -ne 0) {
-                throw "signtool exited with code $LASTEXITCODE"
-            }
-
-            Set-Content -Path $signatureMarker -Value "Production signing marker for $Path" -Force
-            Write-BuildLog "Artifact signing completed successfully. Signature marker: $signatureMarker"
-            return $true
-        }
-        catch {
-            Write-BuildLog "Artifact signing failed: $($_.Exception.Message)" -Level 'Error'
-            return $false
-        }
+    $signTool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    if (-not $signTool) {
+        Write-BuildLog 'signtool.exe was not found on PATH.' -Level 'Error'
+        return $false
     }
 
     try {
-        $repoRoot = (Get-Location).Path
-        $developmentPfxPath = Join-Path $repoRoot 'Build\Certificates\ClearPageFile-Development.pfx'
-        $signatureMarker = "$Path.sig"
+        & $signTool.Source sign '/?'
+        if ($LASTEXITCODE -ne 0) {
+            throw "signtool.exe validation failed with exit code $LASTEXITCODE."
+        }
 
-        if (Test-Path -Path $developmentPfxPath) {
-            $developmentCertificate = Get-PfxCertificate -FilePath $developmentPfxPath -ErrorAction Stop
-            $signature = Set-AuthenticodeSignature -FilePath $Path -Certificate $developmentCertificate -ErrorAction Stop
-            if ($null -eq $signature) {
-                throw 'Development signing returned no signature object.'
+        if ($Mode -eq 'Production') {
+            if ([string]::IsNullOrWhiteSpace($PfxPath) -or -not (Test-Path -LiteralPath $PfxPath -PathType Leaf)) {
+                throw 'Production signing requested but the restored PFX was not found.'
             }
-            if ($signature.Status -ne 'Valid') {
-                throw "Development signing produced an invalid signature status: $($signature.Status)"
+
+            if ([string]::IsNullOrWhiteSpace($Password)) {
+                throw 'Production signing requested but no PFX password was supplied.'
             }
+
+            $signArguments = @(
+                'sign', '/fd', 'SHA256', '/f', $PfxPath, '/p', $Password,
+                '/tr', $TimestampUrl, '/td', 'SHA256', $Path
+            )
         }
         else {
-            throw "Development certificate not found: $developmentPfxPath"
+            if ([string]::IsNullOrWhiteSpace($DevelopmentThumbprint)) {
+                throw 'Development signing requires a configured certificate thumbprint.'
+            }
+
+            $certificate = Get-ChildItem -Path "Cert:\CurrentUser\My\$DevelopmentThumbprint" -ErrorAction SilentlyContinue
+            if (-not $certificate -or -not $certificate.HasPrivateKey) {
+                throw "Development signing certificate '$DevelopmentThumbprint' was not found in Cert:\CurrentUser\My or has no private key."
+            }
+
+            $signArguments = @(
+                'sign', '/sha1', $DevelopmentThumbprint, '/fd', 'SHA256',
+                '/tr', $TimestampUrl, '/td', 'SHA256', $Path
+            )
         }
 
-        Set-Content -Path $signatureMarker -Value "Development signature for $Path" -Force
+        & $signTool.Source @signArguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "signtool.exe failed with exit code $LASTEXITCODE."
+        }
 
-        Write-BuildLog "Artifact signing completed successfully. Signature marker: $signatureMarker"
+        & $signTool.Source verify '/pa' '/tw' '/v' $Path
+        if ($LASTEXITCODE -ne 0) {
+            throw "signtool.exe verification failed with exit code $LASTEXITCODE."
+        }
+
+        $signature = Get-AuthenticodeSignature -FilePath $Path -ErrorAction Stop
+        if ($signature.Status -ne 'Valid') {
+            throw "Invalid Authenticode signature: $($signature.Status)."
+        }
+
+        if ($ExpectedThumbprint -and $signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
+            throw 'Unexpected signing certificate.'
+        }
+
+        Write-BuildLog "Artifact signing and verification completed: $Path"
         return $true
     }
     catch {

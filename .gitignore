@@ -13,16 +13,15 @@ logs/*
 *.cab
 *.wixpdb
 
-# Signing artifacts
-*.sig
-
 # Build metadata
 build-info.json
 SHA256SUMS.txt
 
-# Certificates
+# Certificates and signing material
+
 *.pfx
 *.key
+*-base64.txt
 
 # PowerShell temporary files
 *.tmp

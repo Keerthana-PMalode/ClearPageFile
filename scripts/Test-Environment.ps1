@@ -89,17 +89,15 @@ else {
     $errors += 'wix is not available on PATH.'
 }
 
-if ($BuildConfig.tools.signtool -eq $true -and $BuildConfig.signing.mode -ne 'Development') {
+$resolvedSigningMode = if ($BuildConfig.signing.mode -eq 'Production' -or $env:CLEARPAGEFILE_PFX_PATH -or $env:CLEARPAGEFILE_PFX_PASSWORD) { 'Production' } else { 'Development' }
+if ($BuildConfig.tools.signtool -eq $true) {
     $signtoolExe = Get-Command signtool -ErrorAction SilentlyContinue
     if ($signtoolExe) {
-        $checks += 'signtool found on PATH.'
+        $checks += "signtool found on PATH for $resolvedSigningMode signing."
     }
     else {
-        $errors += 'signtool is required by build.json but was not found on PATH.'
+        $errors += "signtool is required for $resolvedSigningMode signing but was not found on PATH."
     }
-}
-elseif ($BuildConfig.signing.mode -eq 'Development') {
-    $checks += 'Development signing mode detected; signtool is not required for this workflow.'
 }
 
 if ($errors.Count -gt 0) {

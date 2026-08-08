@@ -58,7 +58,6 @@ function New-BuildChecksums {
 
         [string[]]$ArtifactPatterns = @(
             "*.msi",
-            "*.sig",
             "build-info.json"
         )
     )
@@ -107,7 +106,6 @@ function New-BuildReleasePackage {
 
         [string[]]$ArtifactPatterns = @(
             "*.msi",
-            "*.sig",
             "SHA256SUMS.txt",
             "build-info.json"
         )

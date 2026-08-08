@@ -1,26 +1,29 @@
 # Signing Strategy
 
-ClearPageFile supports both development signing and optional production signing while preserving the existing build flow.
+ClearPageFile signs the customer-facing MSI inside the build pipeline, after WiX produces it and before checksums and release packaging. The MSI is the only build signing target; builds do not recursively sign repository files.
 
-## Development Signing
+## Development signing
 
-- Development builds use the existing local signing path.
-- The signing module writes a signature marker beside the MSI when no production certificate is supplied.
-- This remains the default behavior for local builds and CI unless production secrets are provided.
+Development signing uses a certificate with a private key in `Cert:\CurrentUser\My`. Before a local signed build, import the ignored development PFX once:
 
-## Production Signing
+```powershell
+$password = ConvertTo-SecureString 'test' -AsPlainText -Force
+Import-PfxCertificate `
+  -FilePath .\Build\Certificates\ClearPageFile-Development.pfx `
+  -CertStoreLocation Cert:\CurrentUser\My `
+  -Password $password
+```
 
-- Production signing is enabled automatically when the build is configured for production mode or when the following GitHub secrets are present:
-  - `CLEARPAGEFILE_PFX_PATH`
-  - `CLEARPAGEFILE_PFX_PASSWORD`
-  - `CLEARPAGEFILE_TIMESTAMP_URL` (optional)
-  - `CLEARPAGEFILE_CERTIFICATE_PATH` (optional)
-- The workflow fails safely if production signing is requested but the required secrets are unavailable.
-- Production certificates are never committed to the repository.
-- Password-protected PFX files are supported through the supplied secret.
+The configured development thumbprint in `build.json` selects the certificate. `signtool` signs with SHA-256 and an RFC 3161 timestamp, then verifies the MSI with the standard Authenticode policy.
 
-## CI Guidance
+## Production signing
 
-- CI validates the signing behavior through the test script in `tests/Test-SigningSupport.ps1`.
-- The build and release scripts continue to work with the existing development-signing behavior when production secrets are absent.
-- Production signing can be enabled in GitHub Actions by configuring the required repository secrets.
+Production signing is used when `build.json` requests Production mode or a restored production PFX is available. It requires a PFX path and password supplied at runtime; private keys and passwords are never committed.
+
+The tagged GitHub release workflow is assigned to the protected `production` environment. It restores a base64 PFX from `SIGNING_CERTIFICATE` into the runner temporary directory and supplies `SIGNING_CERTIFICATE_PASSWORD` only to that job. The workflow must not expose these secrets to pull requests or fork builds.
+
+The PFX is restored only for the tagged release job, is not logged, and is discarded with the ephemeral runner. Configure an RFC 3161 timestamp URL and, for production, the expected certificate thumbprint in `build.json` before enabling production releases.
+
+## Payload scripts
+
+PowerShell payloads are not `signtool` targets. If payload signing is required, sign only the explicit scripts in `Build/Payload` with `Set-AuthenticodeSignature` before WiX packages them.

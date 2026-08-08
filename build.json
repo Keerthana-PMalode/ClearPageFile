@@ -34,8 +34,9 @@
 
   "signing": {
     "mode": "Development",
-    "pfx": "Build/Certificates/Development.pfx",
-    "publicCertificate": "Build/Certificates/ClearPageFile.cer"
+    "timestampUrl": "http://timestamp.digicert.com",
+    "developmentThumbprint": "34A33EAE05B85A9D7AA583051CD270C30FF27261",
+    "productionThumbprint": ""
   },
 
   "wix": {

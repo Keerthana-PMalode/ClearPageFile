@@ -25,15 +25,12 @@ else {
 }
 
 $signature = Get-AuthenticodeSignature -Path $resolvedMsi -ErrorAction SilentlyContinue
-if ($signature -and $signature.Status -eq 'Valid') {
-    Write-Host 'MSI signature validation passed.'
+if (-not $signature -or $signature.Status -ne 'Valid') {
+    $status = if ($signature) { $signature.Status } else { 'Unavailable' }
+    throw "MSI Authenticode signature validation failed: $status"
 }
-elseif (Test-Path -Path "$resolvedMsi.sig") {
-    Write-Host 'Development signing marker found; accepting current validation mode.'
-}
-else {
-    Write-Host 'No valid authenticode signature detected; continuing with development-signing validation.'
-}
+
+Write-Host 'MSI signature validation passed.'
 
 $installResult = Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i "{0}" /qn /norestart' -f $resolvedMsi -Wait -PassThru
 if ($installResult.ExitCode -ne 0 -and $installResult.ExitCode -ne 3010) {

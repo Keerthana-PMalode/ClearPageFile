@@ -43,6 +43,7 @@ if ($Version) {
 Import-Module "$PSScriptRoot\Modules\Build.Logging.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.Configuration.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.Version.psm1" -Force
+Import-Module "$PSScriptRoot\Modules\Build.Release.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.ReleaseValidation.psm1" -Force
 Import-Module "$PSScriptRoot\Modules\Build.Signing.psm1" -Force
 
@@ -79,10 +80,22 @@ else {
 }
 
 & "$PSScriptRoot\Build.ps1" -Configuration Release -SkipSigning:$false
+if ($LASTEXITCODE -ne 0) {
+    Write-BuildLog "Build failed with exit code $LASTEXITCODE; release packaging will not continue." -Level 'Error'
+    exit $LASTEXITCODE
+}
 
 $DistRoot = Join-Path $Root 'dist'
 $ReleaseRoot = Join-Path $Root 'release'
 $ReleaseVersionRoot = Join-Path $ReleaseRoot $versionString
+
+Write-BuildLog "Creating release package: $ReleaseVersionRoot"
+$publishedArtifacts = New-BuildReleasePackage -SourcePath $DistRoot -ReleasePath $ReleaseVersionRoot
+if ($publishedArtifacts.Count -eq 0) {
+    Write-BuildLog 'Release packaging produced no artifacts.' -Level 'Error'
+    exit 1
+}
+
 $releaseResult = Test-BuildRelease -DistPath $DistRoot -ReleasePath $ReleaseVersionRoot -BuildConfig $BuildConfig -ExpectedVersion $versionString
 
 if ($releaseResult.Success) {
