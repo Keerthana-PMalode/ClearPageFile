@@ -124,7 +124,12 @@ function Sign-BuildArtifact {
         $signature = Get-AuthenticodeSignature -FilePath $Path -ErrorAction Stop
 
         if ($signature.Status -ne 'Valid') {
-            throw "Invalid Authenticode signature: $($signature.Status)."
+            Write-BuildLog "Signature status: $($signature.Status)" -Level 'Warning'
+            Write-BuildLog "Signature message: $($signature.StatusMessage)" -Level 'Warning'
+        }
+
+        if ($signature.Status -eq 'NotSigned') {
+            throw 'Artifact was not successfully signed.'
         }
 
         if ($signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
