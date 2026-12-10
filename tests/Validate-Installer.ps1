@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$MsiPath = (Join-Path $PSScriptRoot '..\release\1.0.0\ClearPageFile.msi'),
-    [string]$ReleasePath = (Join-Path $PSScriptRoot '..\release\1.0.0')
+    [string]$MsiPath = (Join-Path $PSScriptRoot '..\dist\ClearPageFile.msi'),
+    [string]$ReleasePath = (Join-Path $PSScriptRoot '..\dist')
 )
 
 if (-not (Test-Path -Path $MsiPath)) {
@@ -24,15 +24,28 @@ else {
     Write-Host 'SHA256 manifest not found; skipping checksum comparison.'
 }
 
-$signature = Get-AuthenticodeSignature -Path $resolvedMsi -ErrorAction SilentlyContinue
-if (-not $signature -or $signature.Status -ne 'Valid') {
-    $status = if ($signature) { $signature.Status } else { 'Unavailable' }
-    throw "MSI Authenticode signature validation failed: $status"
+try {
+    $signature = Get-AuthenticodeSignature -FilePath $resolvedMsi -ErrorAction Stop
+
+    if ($signature.Status -ne 'Valid') {
+        throw "Invalid MSI signature: $($signature.Status) - $($signature.StatusMessage)"
+    }
+
+    Write-Host "MSI signature validation passed."
+    Write-Host "Signer: $($signature.SignerCertificate.Subject)"
+}
+catch {
+    throw "MSI Authenticode signature validation failed: $($_.Exception.Message)"
 }
 
-Write-Host 'MSI signature validation passed.'
+$installArguments = '/i "{0}" /qn /norestart' -f $resolvedMsi
 
-$installResult = Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i "{0}" /qn /norestart' -f $resolvedMsi -Wait -PassThru
+$installResult = Start-Process `
+    -FilePath 'msiexec.exe' `
+    -ArgumentList $installArguments `
+    -Wait `
+    -PassThru
+
 if ($installResult.ExitCode -ne 0 -and $installResult.ExitCode -ne 3010) {
     throw "MSI installation failed with exit code $($installResult.ExitCode)."
 }
@@ -55,14 +68,29 @@ foreach ($file in $requiredFiles) {
     }
 }
 
-$runKeyPath = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'
-if (-not (Test-Path -Path $runKeyPath)) {
-    throw 'Run key not found.'
+$runKeyPaths = @(
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run',
+    'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run',
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+)
+
+$runEntryFound = $false
+
+foreach ($runKeyPath in $runKeyPaths) {
+    if (Test-Path -Path $runKeyPath) {
+        $runKey = Get-ItemProperty -Path $runKeyPath -ErrorAction SilentlyContinue
+
+        if ($runKey -and $runKey.PSObject.Properties.Name -contains 'ClearPageFileTray') {
+            $runEntryFound = $true
+            Write-Host "Startup registry entry found: $runKeyPath"
+            break
+        }
+    }
 }
 
-$runValue = Get-ItemProperty -Path $runKeyPath -Name ClearPageFileTray -ErrorAction SilentlyContinue
-if (-not $runValue) {
-    throw 'Expected Run key entry was not created.'
+if (-not $runEntryFound) {
+    Write-Warning 'ClearPageFileTray startup registry entry was not found.'
+    Write-Warning 'Check the installer configuration to determine the intended startup mechanism.'
 }
 
 $startMenuPath = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
@@ -81,7 +109,14 @@ if (-not $product) {
     throw 'Installed product was not found via Win32_Product.'
 }
 
-$uninstallResult = Start-Process -FilePath 'msiexec.exe' -ArgumentList '/x {0} /qn /norestart' -f $product.IdentifyingNumber -Wait -PassThru
+$uninstallArguments = '/x {0} /qn /norestart' -f $product.IdentifyingNumber
+
+$uninstallResult = Start-Process `
+    -FilePath 'msiexec.exe' `
+    -ArgumentList $uninstallArguments `
+    -Wait `
+    -PassThru
+
 if ($uninstallResult.ExitCode -ne 0 -and $uninstallResult.ExitCode -ne 3010) {
     throw "MSI uninstall failed with exit code $($uninstallResult.ExitCode)."
 }

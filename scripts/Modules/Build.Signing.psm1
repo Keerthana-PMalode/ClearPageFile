@@ -87,8 +87,12 @@ function Sign-BuildArtifact {
             throw "Invalid Authenticode signature: $($signature.Status)."
         }
 
-        if ($ExpectedThumbprint -and $signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
-            throw 'Unexpected signing certificate.'
+        if ([string]::IsNullOrWhiteSpace($ExpectedThumbprint)) {
+            throw "Expected signing certificate thumbprint is not configured."
+        }
+
+        if ($signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
+            throw "Unexpected signing certificate."
         }
 
         Write-BuildLog "Artifact signing and verification completed: $Path"
