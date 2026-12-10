@@ -34,12 +34,23 @@ function Test-BuildOutput {
     }
 
     $msiPath = Join-Path $Path 'ClearPageFile.msi'
-    $signature = Get-AuthenticodeSignature -FilePath $msiPath -ErrorAction SilentlyContinue
-    if (-not $signature -or $signature.Status -ne 'Valid') {
-        $status = if ($signature) { $signature.Status } else { 'Unavailable' }
-        Write-BuildLog "MSI Authenticode signature is invalid: $status" -Level 'Error'
+
+    if (-not (Test-Path -LiteralPath $msiPath -PathType Leaf)) {
+        Write-BuildLog "MSI not found: $msiPath" -Level 'Error'
         return $false
     }
+
+    $signature = Get-AuthenticodeSignature -FilePath $msiPath -ErrorAction Stop
+
+    if ($signature.Status -ne 'Valid') {
+        Write-BuildLog "MSI Authenticode signature validation failed." -Level 'Error'
+        Write-BuildLog "Status: $($signature.Status)" -Level 'Error'
+        Write-BuildLog "Message: $($signature.StatusMessage)" -Level 'Error'
+        return $false
+    }
+
+Write-BuildLog "MSI Authenticode signature verified successfully."
+Write-BuildLog "Signer: $($signature.SignerCertificate.Subject)"
 
     Write-BuildLog "Verified MSI Authenticode signature: $($signature.SignerCertificate.Thumbprint)"
 
