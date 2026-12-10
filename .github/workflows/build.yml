@@ -92,19 +92,6 @@ jobs:
           "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
             Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Create Development Signing Certificate
-        shell: pwsh
-        run: |
-          $cert = New-SelfSignedCertificate `
-            -Subject "CN=ClearPageFile Development" `
-            -CertStoreLocation "Cert:\CurrentUser\My" `
-            -Type CodeSigningCert `
-            -KeyExportPolicy Exportable `
-            -NotAfter (Get-Date).AddYears(2)
-
-          "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
-            Out-File -FilePath $env:GITHUB_ENV -Append
-
           $installedCert = Get-Item `
             "Cert:\CurrentUser\My\$($cert.Thumbprint)"
 
@@ -114,7 +101,22 @@ jobs:
 
           Write-Host "Development certificate created successfully."
           Write-Host "Thumbprint: $($cert.Thumbprint)"
-            
+
+      - name: Trust Development Certificate
+        shell: pwsh
+        run: |
+          $thumbprint = $env:SIGNING_CERT_THUMBPRINT
+
+          $cert = Get-Item "Cert:\CurrentUser\My\$thumbprint"
+
+          Export-Certificate `
+            -Cert $cert `
+            -FilePath "$env:TEMP\ClearPageFile-Dev.cer" | Out-Null
+
+          Import-Certificate `
+            -FilePath "$env:TEMP\ClearPageFile-Dev.cer" `
+            -CertStoreLocation "Cert:\CurrentUser\Root" | Out-Null
+      
       - name: Build
         shell: pwsh
         run: |
