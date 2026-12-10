@@ -79,6 +79,19 @@ jobs:
         run: |
           ./scripts/Test-Environment.ps1
 
+      - name: Create Development Signing Certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate `
+            -Subject "CN=ClearPageFile Development" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -Type CodeSigningCert `
+            -KeyExportPolicy Exportable `
+            -NotAfter (Get-Date).AddYears(2)
+
+          "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
+            Out-File -FilePath $env:GITHUB_ENV -Append
+            
       - name: Build
         shell: pwsh
         run: |
