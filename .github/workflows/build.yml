@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - integration/ClearPageFileMSI
 
   pull_request:
 
@@ -21,20 +22,31 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
-
-      - name: Install WiX Toolset
-        shell: pwsh
-        run: |
-          choco install wixtoolset -y
-
+            dotnet-version: |
+              8.0.x
+              9.0.x
+       
       - name: Install WiX Toolset
         shell: pwsh
         run: |
           dotnet tool install --global wix --version 7.0.1
           "$env:USERPROFILE\.dotnet\tools" |
             Out-File -FilePath $env:GITHUB_PATH -Append
-      
+
+      - name: Verify WiX Installation
+        shell: pwsh
+        run: |
+          wix --version
+          
+      - name: Accept WiX v7 OSMF EULA
+        shell: pwsh
+        run: |
+          wix eula accept wix7
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "WiX OSMF EULA acceptance failed."
+          }
+
       - name: Locate Windows SDK SignTool
         shell: pwsh
         run: |
