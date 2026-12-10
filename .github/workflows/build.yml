@@ -91,6 +91,29 @@ jobs:
 
           "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
             Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Create Development Signing Certificate
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate `
+            -Subject "CN=ClearPageFile Development" `
+            -CertStoreLocation "Cert:\CurrentUser\My" `
+            -Type CodeSigningCert `
+            -KeyExportPolicy Exportable `
+            -NotAfter (Get-Date).AddYears(2)
+
+          "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
+            Out-File -FilePath $env:GITHUB_ENV -Append
+
+          $installedCert = Get-Item `
+            "Cert:\CurrentUser\My\$($cert.Thumbprint)"
+
+          if (-not $installedCert.HasPrivateKey) {
+              throw "Development certificate private key is missing."
+          }
+
+          Write-Host "Development certificate created successfully."
+          Write-Host "Thumbprint: $($cert.Thumbprint)"
             
       - name: Build
         shell: pwsh
