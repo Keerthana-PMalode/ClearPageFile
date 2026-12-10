@@ -171,8 +171,19 @@ try {
     $signingPfxPath = $env:CLEARPAGEFILE_PFX_PATH
     $signingPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
     $signingTimestampUrl = if ($env:CLEARPAGEFILE_TIMESTAMP_URL) { $env:CLEARPAGEFILE_TIMESTAMP_URL } else { $BuildConfig.signing.timestampUrl }
-    $developmentThumbprint = $BuildConfig.signing.developmentThumbprint
-    $expectedThumbprint = if ($signingMode -eq 'Development') { $developmentThumbprint } else { $BuildConfig.signing.productionThumbprint }
+    $developmentThumbprint = if ($env:SIGNING_CERT_THUMBPRINT) {
+    	$env:SIGNING_CERT_THUMBPRINT
+    }
+    else {
+    	$BuildConfig.signing.developmentThumbprint
+    }
+
+    $expectedThumbprint = if ($signingMode -eq 'Development') {
+    	$developmentThumbprint
+    }
+    else {
+    	$BuildConfig.signing.productionThumbprint
+    }
 
     if ($DryRun) {
 
