@@ -35,7 +35,7 @@
   "signing": {
     "mode": "Development",
     "timestampUrl": "http://timestamp.digicert.com",
-    "developmentThumbprint": "091EE0238D0291545C39921F0F66E2E7CC5102E4",
+    "developmentThumbprint": "",
     "productionThumbprint": ""
   },
 
