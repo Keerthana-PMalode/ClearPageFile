@@ -28,6 +28,33 @@ jobs:
         run: |
           choco install wixtoolset -y
 
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 7.0.1
+          "$env:USERPROFILE\.dotnet\tools" |
+            Out-File -FilePath $env:GITHUB_PATH -Append
+      
+      - name: Locate Windows SDK SignTool
+        shell: pwsh
+        run: |
+          $sdkPath = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+
+          $signTool = Get-ChildItem $sdkPath `
+            -Filter signtool.exe `
+            -Recurse `
+            -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+
+          if (-not $signTool) {
+            throw "SignTool not found. Windows SDK installation required."
+          }
+
+          $signTool.DirectoryName |
+            Out-File -FilePath $env:GITHUB_PATH -Append
+
       - name: Resolve release version
         shell: pwsh
         run: |
