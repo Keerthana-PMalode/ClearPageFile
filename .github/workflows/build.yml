@@ -1,3 +1,4 @@
+
 name: ClearPageFile CI
 
 on:
@@ -14,6 +15,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -22,14 +24,19 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-            dotnet-version: |
-              8.0.x
-              9.0.x
-       
+          dotnet-version: |
+            8.0.x
+            9.0.x
+
+      # -----------------------------------------
+      # WiX Installation
+      # -----------------------------------------
+
       - name: Install WiX Toolset
         shell: pwsh
         run: |
           dotnet tool install --global wix --version 7.0.1
+
           "$env:USERPROFILE\.dotnet\tools" |
             Out-File -FilePath $env:GITHUB_PATH -Append
 
@@ -37,15 +44,19 @@ jobs:
         shell: pwsh
         run: |
           wix --version
-          
+
       - name: Accept WiX v7 OSMF EULA
         shell: pwsh
         run: |
           wix eula accept wix7
 
           if ($LASTEXITCODE -ne 0) {
-              throw "WiX OSMF EULA acceptance failed."
+            throw "WiX OSMF EULA acceptance failed."
           }
+
+      # -----------------------------------------
+      # Windows SDK SignTool
+      # -----------------------------------------
 
       - name: Locate Windows SDK SignTool
         shell: pwsh
@@ -56,7 +67,9 @@ jobs:
             -Filter signtool.exe `
             -Recurse `
             -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+            Where-Object {
+              $_.FullName -match '\\x64\\signtool\.exe$'
+            } |
             Sort-Object FullName -Descending |
             Select-Object -First 1
 
@@ -67,17 +80,35 @@ jobs:
           $signTool.DirectoryName |
             Out-File -FilePath $env:GITHUB_PATH -Append
 
+          Write-Host "SignTool: $($signTool.FullName)"
+
+      # -----------------------------------------
+      # Release Version
+      # -----------------------------------------
+
       - name: Resolve release version
         shell: pwsh
         run: |
-          $buildConfig = Get-Content ./build.json -Raw | ConvertFrom-Json
+          $buildConfig = Get-Content ./build.json -Raw |
+            ConvertFrom-Json
+
           $version = "$($buildConfig.version.major).$($buildConfig.version.minor).$($buildConfig.version.patch)"
-          "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          "RELEASE_VERSION=$version" |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      # -----------------------------------------
+      # Environment Validation
+      # -----------------------------------------
 
       - name: Validate environment
         shell: pwsh
         run: |
           ./scripts/Test-Environment.ps1
+
+      # -----------------------------------------
+      # Development Certificate
+      # -----------------------------------------
 
       - name: Create Development Signing Certificate
         shell: pwsh
@@ -89,52 +120,116 @@ jobs:
             -KeyExportPolicy Exportable `
             -NotAfter (Get-Date).AddYears(2)
 
-          "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
-            Out-File -FilePath $env:GITHUB_ENV -Append
-
-          $installedCert = Get-Item `
-            "Cert:\CurrentUser\My\$($cert.Thumbprint)"
-
-          if (-not $installedCert.HasPrivateKey) {
-              throw "Development certificate private key is missing."
+          if (-not $cert.HasPrivateKey) {
+            throw "Development certificate private key is missing."
           }
 
-          Write-Host "Development certificate created successfully."
+          "SIGNING_CERT_THUMBPRINT=$($cert.Thumbprint)" |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          Write-Host "Development certificate created."
           Write-Host "Thumbprint: $($cert.Thumbprint)"
+
+      # -----------------------------------------
+      # Trust Development Certificate
+      # -----------------------------------------
 
       - name: Trust Development Certificate
         shell: pwsh
+        timeout-minutes: 1
         run: |
           $thumbprint = $env:SIGNING_CERT_THUMBPRINT
 
-          $cert = Get-Item "Cert:\CurrentUser\My\$thumbprint" `
-              -ErrorAction Stop
+          if ([string]::IsNullOrWhiteSpace($thumbprint)) {
+            throw "Development certificate thumbprint is missing."
+          }
 
-          $result = Import-Certificate `
-              -Cert $cert `
-              -CertStoreLocation "Cert:\CurrentUser\Root" `
-              -ErrorAction Stop
+          $cert = Get-Item `
+            "Cert:\CurrentUser\My\$thumbprint" `
+            -ErrorAction Stop
 
-          Write-Host "Development certificate trusted."
+          $certPath = Join-Path $env:TEMP "ClearPageFile-Dev.cer"
+
+          Export-Certificate `
+            -Cert $cert `
+            -FilePath $certPath `
+            -Force | Out-Null
+
+          # Import certificate with a 30-second timeout.
+          $arguments = "-addstore -f Root `"$certPath`""
+
+          $process = Start-Process `
+            -FilePath "certutil.exe" `
+            -ArgumentList $arguments `
+            -PassThru `
+            -NoNewWindow
+
+          try {
+            if (-not $process.WaitForExit(30000)) {
+              $process.Kill()
+              $process.WaitForExit()
+              throw "Certificate trust operation timed out after 30 seconds."
+            }
+
+            if ($process.ExitCode -ne 0) {
+              throw "Certificate import failed with exit code $($process.ExitCode)."
+            }
+          }
+          finally {
+            if (Test-Path $certPath) {
+              Remove-Item $certPath -Force
+            }
+          }
+
+          # Verify certificate trust.
+          $trustedCert = Get-Item `
+            "Cert:\CurrentUser\Root\$thumbprint" `
+            -ErrorAction Stop
+
+          if ($trustedCert.Thumbprint -ne $thumbprint) {
+            throw "Development certificate trust verification failed."
+          }
+
+          Write-Host "Development certificate trusted successfully."
           Write-Host "Thumbprint: $thumbprint"
-      
+
+      # -----------------------------------------
+      # Build
+      # -----------------------------------------
+
       - name: Build
         shell: pwsh
         run: |
           ./scripts/Build.ps1
 
+      # -----------------------------------------
+      # Verify Build
+      # -----------------------------------------
+
       - name: Verify build artifacts
         shell: pwsh
         run: |
-          ./scripts/Verify.ps1 -ArtifactPath ./dist -VerificationMode Build
+          ./scripts/Verify.ps1 `
+            -ArtifactPath ./dist `
+            -VerificationMode Build
+
+      # -----------------------------------------
+      # Installer Validation
+      # -----------------------------------------
 
       - name: Validate installer
         shell: pwsh
         run: |
-          ./tests/Test-SigningSupport.ps1 -MsiPath ./dist/ClearPageFile.msi
+          ./tests/Test-SigningSupport.ps1 `
+            -MsiPath ./dist/ClearPageFile.msi
+
           ./tests/Validate-Installer.ps1 `
             -MsiPath ./dist/ClearPageFile.msi `
             -ReleasePath ./dist
+
+      # -----------------------------------------
+      # Workflow Summary
+      # -----------------------------------------
 
       - name: Write workflow summary
         shell: pwsh
@@ -150,6 +245,10 @@ jobs:
           $summary | Out-File `
             -FilePath $env:GITHUB_STEP_SUMMARY `
             -Encoding utf8
+
+      # -----------------------------------------
+      # Upload Artifacts
+      # -----------------------------------------
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
