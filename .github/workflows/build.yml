@@ -193,6 +193,34 @@ jobs:
           Write-Host "Development certificate trusted successfully."
           Write-Host "Thumbprint: $thumbprint"
 
+      - name: Export Development Public Certificate
+        shell: pwsh
+        run: |
+          $thumbprint = $env:SIGNING_CERT_THUMBPRINT
+
+          $cert = Get-Item "Cert:\CurrentUser\My\$thumbprint" `
+            -ErrorAction Stop
+
+          Write-Host "Certificate subject: $($cert.Subject)"
+          Write-Host "Certificate thumbprint: $($cert.Thumbprint)"
+
+          $outputPath = "$env:RUNNER_TEMP\ClearPageFile-Development.cer"
+
+          Export-Certificate `
+            -Cert $cert `
+            -FilePath $outputPath `
+            -Type CERT
+
+          Write-Host "Public certificate exported successfully."
+
+      - name: Upload Development Public Certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearPageFile-Development-Certificate
+          path: ${{ runner.temp }}/ClearPageFile-Development.cer
+          if-no-files-found: error
+      
       # -----------------------------------------
       # Build
       # -----------------------------------------
