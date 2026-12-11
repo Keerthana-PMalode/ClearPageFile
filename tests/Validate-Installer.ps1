@@ -104,12 +104,40 @@ if (Test-Path -Path $startMenuPath) {
     }
 }
 
-$product = Get-WmiObject -Class Win32_Product | Where-Object { $_.Name -eq 'ClearPageFile' } | Select-Object -First 1
-if (-not $product) {
-    throw 'Installed product was not found via Win32_Product.'
+# Locate the installed product using registry uninstall entries.
+# Avoid Win32_Product because it can trigger MSI consistency checks.
+
+Write-Host 'Locating installed ClearPageFile product...'
+
+$uninstallRegistryPaths = @(
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+)
+
+$product = foreach ($registryPath in $uninstallRegistryPaths) {
+    Get-ItemProperty -Path $registryPath -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.DisplayName -eq 'ClearPageFile' -and
+            $_.PSChildName -match '^\{[0-9A-Fa-f-]{36}\}$'
+        }
 }
 
-$uninstallArguments = '/x {0} /qn /norestart' -f $product.IdentifyingNumber
+$product = $product | Select-Object -First 1
+
+if (-not $product) {
+    throw 'Installed ClearPageFile product was not found in the uninstall registry.'
+}
+
+$productCode = $product.PSChildName
+
+Write-Host "Installed product found: $($product.DisplayName)"
+Write-Host "Product code: $productCode"
+
+# Uninstall MSI.
+Write-Host 'Uninstalling ClearPageFile...'
+
+$uninstallArguments = '/x {0} /qn /norestart' -f $productCode
 
 $uninstallResult = Start-Process `
     -FilePath 'msiexec.exe' `
@@ -121,4 +149,6 @@ if ($uninstallResult.ExitCode -ne 0 -and $uninstallResult.ExitCode -ne 3010) {
     throw "MSI uninstall failed with exit code $($uninstallResult.ExitCode)."
 }
 
+Write-Host 'ClearPageFile successfully uninstalled.'
 Write-Host 'Installer validation passed.'
+
