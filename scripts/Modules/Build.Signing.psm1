@@ -108,14 +108,14 @@ function Sign-BuildArtifact {
         }
 
         # Sign artifact.
-        & $signTool.Source @signArguments
+        & $signTool.Source @signArguments | Out-Host
 
         if ($LASTEXITCODE -ne 0) {
             throw "signtool.exe signing failed with exit code $LASTEXITCODE."
         }
 
         # Verify signature.
-        & $signTool.Source verify '/pa' '/tw' '/v' $Path
+        & $signTool.Source verify '/pa' '/tw' '/v' $Path | Out-Host
 
         if ($LASTEXITCODE -ne 0) {
             throw "signtool.exe verification failed with exit code $LASTEXITCODE."
@@ -128,8 +128,8 @@ function Sign-BuildArtifact {
             Write-BuildLog "Signature message: $($signature.StatusMessage)" -Level 'Warning'
         }
 
-        if ($signature.Status -eq 'NotSigned') {
-            throw 'Artifact was not successfully signed.'
+        if ($signature.Status -ne 'Valid') {
+            throw "Artifact signature is not valid. Status: $($signature.Status). Message: $($signature.StatusMessage)"
         }
 
         if ($signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
