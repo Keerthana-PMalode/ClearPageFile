@@ -76,54 +76,79 @@ try {
     $developmentCertificatePath = Join-Path $PSScriptRoot '..\Build\Certificates\ClearPageFile-Development.cer'
     Assert-True -Condition (Test-Path -Path $developmentCertificatePath) -Message 'Development certificate not found.'
 
-    $developmentArtifact = New-TestArtifact -Name 'clearpagefile-development-signing-test.msi'
+	$developmentArtifact = New-TestArtifact -Name 'clearpagefile-development-signing-test.msi'
 
-    try {
-	$developmentResult = Sign-BuildArtifact `
-	    -Path $developmentArtifact `
-	    -Mode 'Development' `
-	    -TimestampUrl $timestampUrl `
-	    -DevelopmentThumbprint $developmentThumbprint `
-	    -ExpectedThumbprint $developmentThumbprint
+	try {
+    	$developmentResult = Sign-BuildArtifact `
+        	-Path $developmentArtifact `
+       	 	-Mode 'Development' `
+        	-TimestampUrl $timestampUrl `
+        	-DevelopmentThumbprint $developmentThumbprint `
+        	-ExpectedThumbprint $developmentThumbprint
 
-	Write-Host "DEBUG: Return type: $($developmentResult.GetType().FullName)"
-	Write-Host "DEBUG: Return value: $developmentResult"
+    	Assert-True `
+        	-Condition ($developmentResult -is [bool] -and $developmentResult) `
+        	-Message 'Development signing should succeed.'
 
-	Assert-True `
-    	-Condition ($developmentResult -eq $true) `
-	    -Message 'Development signing should succeed.'
+    	# Verify Authenticode signature.
+    	$signature = Get-AuthenticodeSignature `
+        	-FilePath $developmentArtifact `
+        	-ErrorAction Stop
 
-        $signature = Get-AuthenticodeSignature -FilePath $developmentArtifact -ErrorAction Stop
-        Assert-True -Condition ($signature.Status -eq 'Valid') -Message 'Development signing should produce a valid Authenticode signature.'
+    	if (-not $signature.SignerCertificate) {
+        	throw 'Development signature does not contain a signer certificate.'
+    	}
 
-        $developmentCertificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-            $developmentCertificatePath
-        )
+    	Assert-True `
+        	-Condition ($signature.Status -eq 'Valid') `
+        	-Message "Development signing produced an invalid signature: $($signature.Status)"
 
-        if (-not $signature.SignerCertificate) {
-            throw 'Development signature does not contain a signer certificate.'
-        }
+    	# Load expected public development certificate.
+    	$developmentCertificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+        	$developmentCertificatePath
+    	)
 
-        $certificateMatches = (
-            $signature.SignerCertificate.Thumbprint -eq $developmentCertificate.Thumbprint
-        )
+    	# Normalize thumbprints.
+    	$actualThumbprint = $signature.SignerCertificate.Thumbprint.Trim().Replace(' ', '').ToUpperInvariant()
 
-        Assert-True `
-            -Condition $certificateMatches `
-            -Message 'Development signing certificate does not match the expected development certificate.'
+    	$expectedCertificateThumbprint = $developmentCertificate.Thumbprint.Trim().Replace(' ', '').ToUpperInvariant()
 
-        Write-Host "Development signer: $($signature.SignerCertificate.Subject)"
-            Write-Host 'PASS  Development signing succeeded'
-            $testResults += 'PASS  Development signing succeeded'
-        }
-    catch {
-        $testFailures += "Development signing scenario failed: $($_.Exception.Message)"
-        throw $_
-    }
-    finally {
-        Start-Sleep -Milliseconds 500
-        Remove-TestArtifact -Path $developmentArtifact
-    }
+    	$configuredThumbprint = $developmentThumbprint
+
+    	if ([string]::IsNullOrWhiteSpace($configuredThumbprint)) {
+       		$configuredThumbprint = $env:SIGNING_CERT_THUMBPRINT
+    	}
+
+    	$configuredThumbprint = $configuredThumbprint.Trim().Replace(' ', '').ToUpperInvariant()
+
+    	Write-Host '=================================='
+    	Write-Host 'DEVELOPMENT SIGNING VALIDATION'
+    	Write-Host '=================================='
+    	Write-Host "Configured thumbprint: $configuredThumbprint"
+    	Write-Host "Actual signer thumbprint: $actualThumbprint"
+    	Write-Host "Repository certificate thumbprint: $expectedCertificateThumbprint"
+
+    	Assert-True `
+        	-Condition ($actualThumbprint -eq $configuredThumbprint) `
+        	-Message "Actual signer does not match configured development thumbprint. Actual: $actualThumbprint; Configured: $configuredThumbprint."
+
+    	Assert-True `
+        	-Condition ($actualThumbprint -eq $expectedCertificateThumbprint) `
+        	-Message "Development signing certificate does not match repository certificate. Actual: $actualThumbprint; Expected: $expectedCertificateThumbprint."
+
+   		Write-Host "Development signer: $($signature.SignerCertificate.Subject)"
+    	Write-Host 'PASS  Development signing succeeded'
+
+    	$testResults += 'PASS  Development signing succeeded'
+	}
+	catch {
+    	$testFailures += "Development signing scenario failed: $($_.Exception.Message)"
+    	throw $_
+	}
+	finally {
+    	Start-Sleep -Milliseconds 500
+    	Remove-TestArtifact -Path $developmentArtifact
+	}
 
     $pfxPath = $env:CLEARPAGEFILE_PFX_PATH
     $pfxPassword = $env:CLEARPAGEFILE_PFX_PASSWORD
