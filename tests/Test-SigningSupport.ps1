@@ -90,7 +90,7 @@ try {
 	Write-Host "DEBUG: Return value: $developmentResult"
 
 	Assert-True `
-	    -Condition ($developmentResult -is [bool] -and $developmentResult) `
+    	-Condition ($developmentResult -eq $true) `
 	    -Message 'Development signing should succeed.'
 
         $signature = Get-AuthenticodeSignature -FilePath $developmentArtifact -ErrorAction Stop
