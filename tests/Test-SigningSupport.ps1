@@ -13,11 +13,14 @@ $testResults = @()
 
 function Assert-True {
     param(
-        [bool]$Condition,
+        [Parameter(Mandatory = $true)]
+        [object]$Condition,
+
+        [Parameter(Mandatory = $true)]
         [string]$Message
     )
 
-    if (-not $Condition) {
+    if ($null -eq $Condition -or $Condition -isnot [bool] -or -not $Condition) {
         throw $Message
     }
 }
@@ -82,16 +85,26 @@ try {
         $signature = Get-AuthenticodeSignature -FilePath $developmentArtifact -ErrorAction Stop
         Assert-True -Condition ($signature.Status -eq 'Valid') -Message 'Development signing should produce a valid Authenticode signature.'
 
-        $developmentCertificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($developmentCertificatePath)
-        $certificateMatches = $false
-        if ($signature.SignerCertificate) {
-            $certificateMatches = $signature.SignerCertificate.Thumbprint -eq $developmentCertificate.Thumbprint
-        }
-        Assert-True -Condition $certificateMatches -Message 'Development signing certificate does not match the expected development certificate.'
+        $developmentCertificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            $developmentCertificatePath
+        )
 
-        Write-Host 'PASS  Development signing succeeded'
-        $testResults += 'PASS  Development signing succeeded'
-    }
+        if (-not $signature.SignerCertificate) {
+            throw 'Development signature does not contain a signer certificate.'
+        }
+
+        $certificateMatches = (
+            $signature.SignerCertificate.Thumbprint -eq $developmentCertificate.Thumbprint
+        )
+
+        Assert-True `
+            -Condition $certificateMatches `
+            -Message 'Development signing certificate does not match the expected development certificate.'
+
+        Write-Host "Development signer: $($signature.SignerCertificate.Subject)"
+            Write-Host 'PASS  Development signing succeeded'
+            $testResults += 'PASS  Development signing succeeded'
+        }
     catch {
         $testFailures += "Development signing scenario failed: $($_.Exception.Message)"
         throw $_
@@ -135,7 +148,23 @@ catch {
 }
 
 Write-Host ''
-Write-Host 'Overall Result: PASS'
+
+if ($testFailures.Count -gt 0) {
+    Write-Host 'Overall Result: FAILED' -ForegroundColor Red
+
+    foreach ($failure in $testFailures) {
+        Write-Host "FAIL: $failure" -ForegroundColor Red
+    }
+
+    exit 1
+}
+
+Write-Host 'Overall Result: PASS' -ForegroundColor Green
+
+foreach ($result in $testResults) {
+    Write-Host $result
+}
+
 exit 0
 
 # SIG # Begin signature block
