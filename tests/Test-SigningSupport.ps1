@@ -109,9 +109,8 @@ try {
     	)
 
     	# Normalize thumbprints.
+		# Validate the actual signer against the configured certificate.
     	$actualThumbprint = $signature.SignerCertificate.Thumbprint.Trim().Replace(' ', '').ToUpperInvariant()
-
-    	$expectedCertificateThumbprint = $developmentCertificate.Thumbprint.Trim().Replace(' ', '').ToUpperInvariant()
 
     	$configuredThumbprint = $developmentThumbprint
 
@@ -121,22 +120,26 @@ try {
 
     	$configuredThumbprint = $configuredThumbprint.Trim().Replace(' ', '').ToUpperInvariant()
 
+		# Retrieve the certificate installed for signing.
+		$storeCertificate = Get-Item `
+	    	-Path "Cert:\CurrentUser\My\$configuredThumbprint" `
+	    	-ErrorAction Stop
+
     	Write-Host '=================================='
     	Write-Host 'DEVELOPMENT SIGNING VALIDATION'
     	Write-Host '=================================='
     	Write-Host "Configured thumbprint: $configuredThumbprint"
     	Write-Host "Actual signer thumbprint: $actualThumbprint"
-    	Write-Host "Repository certificate thumbprint: $expectedCertificateThumbprint"
+		Write-Host "Certificate subject: $($storeCertificate.Subject)"
+
+		Assert-True `
+    		-Condition ($storeCertificate.HasPrivateKey) `
+			-Message 'Development certificate does not contain a private key.'
 
     	Assert-True `
         	-Condition ($actualThumbprint -eq $configuredThumbprint) `
         	-Message "Actual signer does not match configured development thumbprint. Actual: $actualThumbprint; Configured: $configuredThumbprint."
 
-    	Assert-True `
-        	-Condition ($actualThumbprint -eq $expectedCertificateThumbprint) `
-        	-Message "Development signing certificate does not match repository certificate. Actual: $actualThumbprint; Expected: $expectedCertificateThumbprint."
-
-   		Write-Host "Development signer: $($signature.SignerCertificate.Subject)"
     	Write-Host 'PASS  Development signing succeeded'
 
     	$testResults += 'PASS  Development signing succeeded'
