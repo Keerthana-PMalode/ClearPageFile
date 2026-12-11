@@ -213,6 +213,34 @@ jobs:
             -ArtifactPath ./dist `
             -VerificationMode Build
 
+      - name: Debug Development Certificate Thumbprints
+        shell: pwsh
+        run: |
+          Write-Host "=================================="
+          Write-Host "DEVELOPMENT CERTIFICATE DEBUG"
+          Write-Host "=================================="
+
+          Write-Host "Environment thumbprint:"
+          Write-Host $env:SIGNING_CERT_THUMBPRINT
+
+          Write-Host ""
+
+          $certPath = ".\Build\Certificates\ClearPageFile-Development.cer"
+
+          if (Test-Path $certPath) {
+            $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($certPath)
+
+            Write-Host "Certificate file thumbprint:"
+            Write-Host $cert.Thumbprint
+
+            Write-Host "Certificate subject:"
+            Write-Host $cert.Subject
+          }
+          else {
+            Write-Host "ERROR: Development certificate file not found."
+            exit 1
+          }
+
       # -----------------------------------------
       # Installer Validation
       # -----------------------------------------
