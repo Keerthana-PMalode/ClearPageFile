@@ -121,15 +121,15 @@ function Sign-BuildArtifact {
             throw "signtool.exe verification failed with exit code $LASTEXITCODE."
         }
 
+        # Verify Authenticode signature.
         $signature = Get-AuthenticodeSignature -FilePath $Path -ErrorAction Stop
 
         if ($signature.Status -ne 'Valid') {
-            Write-BuildLog "Signature status: $($signature.Status)" -Level 'Warning'
-            Write-BuildLog "Signature message: $($signature.StatusMessage)" -Level 'Warning'
+            throw "Artifact signature is not valid. Status: $($signature.Status). Message: $($signature.StatusMessage)"
         }
 
-        if ($signature.Status -ne 'Valid') {
-            throw "Artifact signature is not valid. Status: $($signature.Status). Message: $($signature.StatusMessage)"
+        if (-not $signature.SignerCertificate) {
+            throw 'Artifact signature does not contain a signer certificate.'
         }
 
         if ($signature.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
