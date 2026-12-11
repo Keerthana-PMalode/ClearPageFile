@@ -79,8 +79,19 @@ try {
     $developmentArtifact = New-TestArtifact -Name 'clearpagefile-development-signing-test.msi'
 
     try {
-        $developmentResult = Sign-BuildArtifact -Path $developmentArtifact -Mode 'Development' -TimestampUrl $timestampUrl -DevelopmentThumbprint $developmentThumbprint -ExpectedThumbprint $developmentThumbprint
-        Assert-True -Condition ($developmentResult -eq $true) -Message 'Development signing should succeed.'
+	$developmentResult = Sign-BuildArtifact `
+	    -Path $developmentArtifact `
+	    -Mode 'Development' `
+	    -TimestampUrl $timestampUrl `
+	    -DevelopmentThumbprint $developmentThumbprint `
+	    -ExpectedThumbprint $developmentThumbprint
+
+	Write-Host "DEBUG: Return type: $($developmentResult.GetType().FullName)"
+	Write-Host "DEBUG: Return value: $developmentResult"
+
+	Assert-True `
+	    -Condition ($developmentResult -is [bool] -and $developmentResult) `
+	    -Message 'Development signing should succeed.'
 
         $signature = Get-AuthenticodeSignature -FilePath $developmentArtifact -ErrorAction Stop
         Assert-True -Condition ($signature.Status -eq 'Valid') -Message 'Development signing should produce a valid Authenticode signature.'
