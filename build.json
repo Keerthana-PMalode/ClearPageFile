@@ -21,7 +21,7 @@
 
   "tools": {
     "dotnet": "9.0",
-    "wix": "6.0",
+    "wix": "7.0.1",
     "signtool": true
   },
 
